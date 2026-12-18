@@ -38,7 +38,7 @@ export function about() {
       ])}`,
       { className: 'aha-section--flush-top' },
     ),
-    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 3 }),
+    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 4 }),
     serviceArea(),
     ctaBand(),
   );

@@ -85,7 +85,7 @@ const avatar = (name) => `<span class="aha-avatar" aria-hidden="true">${initials
 
 /**
  * One featured review and the rest beside it, on navy (design E5).
- * The Reviews page shows all of them; Home and About show the first three.
+ * The Reviews page shows all of them; Home and About show the first four.
  */
 export function reviewWall({ label = 'More reviews', heading = 'In their words', count = reviews.length } = {}) {
   const [[leadName, leadQuote], ...rest] = reviews.slice(0, count);

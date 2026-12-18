@@ -130,7 +130,7 @@ export function home() {
       ),
       { id: 'services', className: 'aha-section--fade' },
     ),
-    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 3 }),
+    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 4 }),
     planBand({ tone: 'light' }),
     section(
       `<p class="aha-area-line"><b>Serving ${business.serviceArea.slice(0, -1).join(', ')} and ${business.serviceArea.at(-1)}.</b> <span class="aha-muted">Not sure if we reach you? <a href="services.html#area">See the map</a>, or call and ask.</span></p>`,
