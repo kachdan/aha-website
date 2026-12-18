@@ -78,43 +78,51 @@
   --aha-header-h: 68px;
 }
 
-/* 2. Base ------------------------------------------------------------------ */
+/* 2. Base ------------------------------------------------------------------
+   Element styles apply only inside our own markup: the preview pages
+   (body.aha-page) and Squarespace code blocks (.aha-sqs). Loading this
+   stylesheet on Squarespace never restyles Squarespace's own content.
+   :where() keeps these rules at zero specificity, so any class wins. */
 
-*,
-*::before,
-*::after { box-sizing: border-box; }
+:where(.aha-page, .aha-sqs),
+:where(.aha-page, .aha-sqs) *,
+:where(.aha-page, .aha-sqs) *::before,
+:where(.aha-page, .aha-sqs) *::after { box-sizing: border-box; }
 
-html {
+html:has(> .aha-page) {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--aha-header-h) + 16px);
   -webkit-text-size-adjust: 100%;
 }
 html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 
-body {
+.aha-page {
   margin: 0;
   background: var(--aha-white);
-  color: var(--aha-ink);
-  font: 400 18px/1.45 var(--aha-font-body);
   overflow-x: clip;
 }
+.aha-page,
+.aha-sqs {
+  color: var(--aha-ink);
+  font: 400 18px/1.45 var(--aha-font-body);
+}
 
-h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
-h1, h2 {
+:where(.aha-page, .aha-sqs) :where(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; }
+:where(.aha-page, .aha-sqs) :where(h1, h2) {
   font-family: var(--aha-font-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.07;
   text-wrap: balance;
 }
-h1 { font-size: clamp(40px, 4.6vw, 60px); }
-h2 { font-size: clamp(34px, 4vw, 48px); color: var(--aha-heading); }
-h3 { font-size: 24px; line-height: 1.25; font-weight: 700; }
-a { color: inherit; }
-img, svg { display: block; }
-b, strong { font-weight: 700; }
+:where(.aha-page, .aha-sqs) h1 { font-size: clamp(40px, 4.6vw, 60px); }
+:where(.aha-page, .aha-sqs) h2 { font-size: clamp(34px, 4vw, 48px); color: var(--aha-heading); }
+:where(.aha-page, .aha-sqs) h3 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+:where(.aha-page, .aha-sqs) a { color: inherit; }
+:where(.aha-page, .aha-sqs) :where(img, svg) { display: block; }
+:where(.aha-page, .aha-sqs) :where(b, strong) { font-weight: 700; }
 
-:focus-visible {
+:where(.aha-page, .aha-sqs) :focus-visible {
   outline: 3px solid var(--aha-focus);
   outline-offset: 3px;
   border-radius: 4px;
@@ -364,10 +372,11 @@ b, strong { font-weight: 700; }
   box-shadow: var(--aha-shadow-pop);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.15s, visibility 0.15s;
+  /* Hide after the fade out, show before the fade in. */
+  transition: opacity 0.15s, visibility 0s linear 0.15s;
 }
 .aha-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -22px; height: 22px; }
-.aha-nav__services.is-open .aha-menu { opacity: 1; visibility: visible; }
+.aha-nav__services.is-open .aha-menu { opacity: 1; visibility: visible; transition: opacity 0.15s, visibility 0s; }
 .aha-menu__groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
 .aha-menu__heading {
   margin: 0 0 8px 12px;
@@ -936,7 +945,7 @@ b, strong { font-weight: 700; }
 .aha-ways li { display: flex; gap: 14px; }
 .aha-ways p > span { display: block; font-size: 15px; color: var(--aha-muted); }
 .aha-ways a,
-.aha-ways b { font-weight: 700; color: var(--aha-link); text-underline-offset: 3px; }
+.aha-ways b { font-weight: 700; color: var(--aha-link); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .aha-ways b { color: var(--aha-ink); }
 @media (max-width: 820px) { .aha-contact { grid-template-columns: minmax(0, 1fr); } }
 
@@ -998,10 +1007,10 @@ b, strong { font-weight: 700; }
 /* 15. Motion and print ----------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after { animation: none !important; transition: none !important; }
-  html { scroll-behavior: auto; }
+  :is(.aha-page, .aha-sqs) *,
+  :is(.aha-page, .aha-sqs) *::before,
+  :is(.aha-page, .aha-sqs) *::after { animation: none !important; transition: none !important; }
+  html:has(> .aha-page) { scroll-behavior: auto; }
 }
 
 @media print {

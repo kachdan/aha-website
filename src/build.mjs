@@ -6,8 +6,8 @@
  * Every page is plain HTML with one shared stylesheet and one small script.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resetIcons } from './html.mjs';
-import { renderPage } from './layout.mjs';
+import { inlineIcons, resetIcons } from './html.mjs';
+import { renderPage, siteFooter, siteHeader } from './layout.mjs';
 import { servicePages } from './content/service-pages.mjs';
 import { home } from './pages/home.mjs';
 import { services } from './pages/services.mjs';
@@ -34,13 +34,45 @@ const pages = [
 rmSync(out, { recursive: true, force: true });
 mkdirSync(new URL('assets/', out), { recursive: true });
 
+const blocks = new URL('../squarespace/blocks/', import.meta.url);
+rmSync(blocks, { recursive: true, force: true });
+
+/** A short file name for a section: its id, or the words of its first heading. */
+const slug = (markup) => {
+  const id = markup.match(/^<(?:section|nav)[^>]*\sid="([^"]+)"/)?.[1];
+  if (id) return id;
+  if (markup.includes('aha-related')) return 'related';
+  if (markup.startsWith('<nav class="aha-tabs"')) return 'tabs';
+  if (markup.includes('aha-pull-quote')) return 'pull-quote';
+  if (markup.includes('aha-area-line')) return 'service-area-line';
+  const heading = markup.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/)?.[1] ?? 'section';
+  return heading.replace(/<[^>]+>|&[a-z]+;/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+};
+
 const built = [];
 for (const make of pages) {
   resetIcons();
   const page = make();
   writeFileSync(new URL(page.href, out), renderPage(page));
   built.push(page.href);
+
+  // One Squarespace code block per section, icons drawn in place.
+  const name = page.href.replace('.html', '');
+  const dir = new URL(`${name}/`, blocks);
+  mkdirSync(dir, { recursive: true });
+  page.body
+    .split(/(?=<section |<nav class="aha-tabs")/)
+    .filter(Boolean)
+    .forEach((markup, i) => {
+      const file = `${String(i + 1).padStart(2, '0')}-${slug(markup)}.html`;
+      writeFileSync(new URL(file, dir), `<div class="aha-sqs">\n${inlineIcons(markup)}\n</div>\n`);
+    });
 }
+
+// The shared header and footer, for Squarespace too.
+resetIcons();
+writeFileSync(new URL('../header.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteHeader({ section: null, href: null }))}\n</div>\n`);
+writeFileSync(new URL('../footer.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteFooter())}\n</div>\n`);
 
 // Assets
 cpSync(src('./assets/fonts'), new URL('assets/fonts', out), { recursive: true });

@@ -1,0 +1,197 @@
+/**
+ * Checks every page of the built site in docs/.
+ *
+ *   npm run build && npm test
+ *
+ * Uses the system Chrome if CHROME_PATH is set, otherwise Playwright's own.
+ */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { AxeBuilder } from '@axe-core/playwright';
+import { startServer } from './serve.mjs';
+
+const docs = new URL('../docs/', import.meta.url);
+const pages = readdirSync(docs).filter((f) => f.endsWith('.html'));
+const html = Object.fromEntries(pages.map((p) => [p, readFileSync(new URL(p, docs), 'utf8')]));
+const PORT = 4199;
+const base = `http://localhost:${PORT}/`;
+
+let server;
+let browser;
+before(async () => {
+  server = await startServer(PORT);
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+    args: ['--no-sandbox'],
+  });
+});
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+const ids = (source) => [...source.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+
+describe('page facts', () => {
+  for (const page of pages) {
+    test(page, () => {
+      const source = html[page];
+      assert.match(source, /<html lang="en">/);
+      assert.equal((source.match(/<h1[\s>]/g) || []).length, 1, 'one h1');
+      assert.match(source, /<meta name="robots" content="noindex, nofollow">/, 'preview stays out of search');
+      const description = source.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? '';
+      const length = description.replace(/&[a-z#0-9]+;/g, '.').length;
+      assert.ok(length >= 110 && length <= 160, `description length ${length}`);
+      const dupes = ids(source).filter((id, i, all) => all.indexOf(id) !== i);
+      assert.deepEqual(dupes, [], 'no duplicate ids');
+      assert.doesNotMatch(source, /\{i:|undefined|\[object Object\]/, 'no template leftovers');
+      assert.doesNotMatch(source.replace(/<script[\s\S]*?<\/script>/g, ''), /\u2014/, 'no em dashes');
+      assert.doesNotMatch(source, /\bVic\b/, 'Victor, never Vic');
+    });
+  }
+
+  test('titles are unique', () => {
+    const titles = pages.map((p) => html[p].match(/<title>([^<]*)<\/title>/)[1]);
+    assert.equal(new Set(titles).size, titles.length);
+  });
+});
+
+describe('links', () => {
+  for (const page of pages) {
+    test(page, () => {
+      const source = html[page];
+      for (const [, href] of source.matchAll(/\shref="([^"]+)"/g)) {
+        if (/^(https?:|mailto:|tel:)/.test(href)) continue;
+        assert.ok(!href.startsWith('/'), `relative link: ${href}`);
+        const [file, hash] = href.split('#');
+        const target = file || page;
+        assert.ok(existsSync(new URL(target, docs)), `${page} links to missing ${target}`);
+        if (hash && target.endsWith('.html')) {
+          assert.ok(ids(html[target]).includes(hash), `${page} links to missing #${hash} on ${target}`);
+        }
+      }
+      for (const [tag] of source.matchAll(/<a [^>]*target="_blank"[^>]*>[\s\S]*?<\/a>/g)) {
+        assert.match(tag, /rel="noopener"/, 'new tabs use noopener');
+        assert.match(tag, /\(opens in a new tab\)/, 'new tabs say so');
+      }
+      for (const [, href] of source.matchAll(/<a (?![^>]*target="_blank")[^>]*href="(https?:[^"]+)"/g)) {
+        assert.fail(`outside link without a new tab: ${href}`);
+      }
+    });
+  }
+});
+
+describe('accessibility (axe, WCAG 2.1 AA)', () => {
+  for (const width of [1440, 390]) {
+    for (const page of pages) {
+      test(`${page} at ${width}px`, async () => {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const tab = await context.newPage();
+        await tab.goto(base + page);
+        const { violations } = await new AxeBuilder({ page: tab })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        await context.close();
+        assert.deepEqual(
+          violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+          [],
+        );
+      });
+    }
+  }
+});
+
+describe('behavior', () => {
+  const open = async (page, width = 1440) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (e) => errors.push(e.message));
+    tab.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await tab.goto(base + page);
+    return { tab, context, errors };
+  };
+
+  test('no script errors on any page', async () => {
+    for (const page of pages) {
+      const { context, errors } = await open(page);
+      await context.close();
+      assert.deepEqual(errors, [], page);
+    }
+  });
+
+  test('services menu opens, and Escape closes it and returns focus', async () => {
+    const { tab, context } = await open('index.html');
+    const toggle = tab.locator('.aha-nav__toggle');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.ok(await tab.locator('.aha-menu').isVisible());
+    await tab.keyboard.press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.ok(await toggle.evaluate((el) => el === document.activeElement));
+    await context.close();
+  });
+
+  test('phone menu opens and closes', async () => {
+    const { tab, context } = await open('index.html', 390);
+    const button = tab.locator('.aha-header__menu');
+    assert.ok(!(await tab.locator('#site-nav').isVisible()));
+    await button.click();
+    assert.equal(await button.getAttribute('aria-expanded'), 'true');
+    assert.ok(await tab.locator('#site-nav').isVisible());
+    await button.click();
+    assert.ok(!(await tab.locator('#site-nav').isVisible()));
+    await context.close();
+  });
+
+  test('each symptom shows its own answer', async () => {
+    const { tab, context } = await open('index.html');
+    const options = tab.locator('.aha-picker__option');
+    for (let i = 0; i < (await options.count()); i++) {
+      await options.nth(i).click();
+      const id = await options.nth(i).getAttribute('data-answer');
+      assert.equal(await tab.locator('.aha-answer__body:not([hidden])').count(), 1);
+      assert.ok(await tab.locator(`#answer-${id}`).isVisible());
+      assert.equal(await tab.locator('.aha-picker__option[aria-pressed="true"]').count(), 1);
+    }
+    await context.close();
+  });
+
+  test('services tabs sit right under the header and follow the page', async () => {
+    const { tab, context } = await open('services.html');
+    await tab.evaluate(() => document.getElementById('cooling').scrollIntoView({ behavior: 'instant' }));
+    await tab.waitForTimeout(300);
+    const gap = await tab.evaluate(
+      () => document.querySelector('.aha-tabs').getBoundingClientRect().top - document.querySelector('.aha-header').getBoundingClientRect().bottom,
+    );
+    assert.ok(gap <= 0 && gap > -2, `gap ${gap}`);
+    assert.equal(await tab.locator('.aha-tabs a[aria-current]').getAttribute('href'), '#cooling');
+    await context.close();
+  });
+
+  test('contact form explains what is missing', async () => {
+    const { tab, context } = await open('contact.html');
+    await tab.locator('#request button[type="submit"]').click();
+    assert.equal(await tab.locator('#f-name').getAttribute('aria-invalid'), 'true');
+    assert.ok(await tab.locator('#f-name-error').isVisible());
+    assert.ok(await tab.locator('#f-name').evaluate((el) => el === document.activeElement));
+    await tab.fill('#f-name', 'Test');
+    await tab.fill('#f-phone', '404 555 0123');
+    await tab.locator('#request button[type="submit"]').click();
+    assert.match(await tab.locator('#request-status').textContent(), /preview/i);
+    await context.close();
+  });
+
+  test('no page scrolls sideways', async () => {
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      for (const page of pages) {
+        const { tab, context } = await open(page, width);
+        const over = await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        await context.close();
+        assert.ok(over <= 0, `${page} at ${width}px scrolls sideways by ${over}px`);
+      }
+    }
+  });
+});

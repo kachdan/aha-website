@@ -13,19 +13,23 @@
   /* ---------- Header height, for the sticky tabs ---------- */
 
   const header = $('.aha-header');
-  const setHeaderHeight = () =>
-    document.documentElement.style.setProperty('--aha-header-h', `${header.getBoundingClientRect().height}px`);
-  setHeaderHeight();
-  window.addEventListener('resize', setHeaderHeight);
+  if (header) {
+    const setHeaderHeight = () =>
+      document.documentElement.style.setProperty('--aha-header-h', `${header.getBoundingClientRect().height}px`);
+    setHeaderHeight();
+    window.addEventListener('resize', setHeaderHeight);
+  }
 
   /* ---------- Phone menu ---------- */
 
   const menuButton = $('.aha-header__menu');
   const nav = $('#site-nav');
-  menuButton.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    menuButton.setAttribute('aria-expanded', String(open));
-  });
+  if (menuButton && nav) {
+    menuButton.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(open));
+    });
+  }
 
   /* ---------- Services menu ----------
    * The arrow button opens it. On a computer it also opens on hover,
@@ -33,42 +37,46 @@
    * outside close it. */
 
   const services = $('.aha-nav__services');
-  const toggle = $('.aha-nav__toggle', services);
-  let timer;
+  const toggle = services && $('.aha-nav__toggle', services);
+  if (services && toggle) setUpServicesMenu();
 
-  const setOpen = (open) => {
-    services.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  };
-  const isOpen = () => services.classList.contains('is-open');
+  function setUpServicesMenu() {
+    let timer;
 
-  toggle.addEventListener('click', (event) => {
-    event.stopPropagation();
-    clearTimeout(timer);
-    setOpen(!isOpen());
-  });
-  services.addEventListener('pointerenter', () => {
-    if (!wide.matches) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => setOpen(true), 120);
-  });
-  services.addEventListener('pointerleave', () => {
-    if (!wide.matches) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => setOpen(false), 220);
-  });
-  services.addEventListener('focusout', (event) => {
-    if (wide.matches && !services.contains(event.relatedTarget)) setOpen(false);
-  });
-  document.addEventListener('click', (event) => {
-    if (!services.contains(event.target)) setOpen(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isOpen()) {
-      setOpen(false);
-      toggle.focus();
-    }
-  });
+    const setOpen = (open) => {
+      services.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const isOpen = () => services.classList.contains('is-open');
+
+    toggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      clearTimeout(timer);
+      setOpen(!isOpen());
+    });
+    services.addEventListener('pointerenter', () => {
+      if (!wide.matches) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setOpen(true), 120);
+    });
+    services.addEventListener('pointerleave', () => {
+      if (!wide.matches) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setOpen(false), 220);
+    });
+    services.addEventListener('focusout', (event) => {
+      if (wide.matches && !services.contains(event.relatedTarget)) setOpen(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (!services.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
 
   /* ---------- Glow under the pointer ---------- */
 
@@ -92,7 +100,8 @@
     const list = $('.aha-tabs__list', tabs);
 
     const update = () => {
-      const line = header.offsetHeight + tabs.offsetHeight + 60;
+      const headerHeight = header ? header.offsetHeight : 0;
+      const line = headerHeight + tabs.offsetHeight + 60;
       let current = 0;
       sections.forEach((section, i) => {
         if (section && section.getBoundingClientRect().top <= line) current = i;
@@ -108,7 +117,7 @@
           a.removeAttribute('aria-current');
         }
       });
-      tabs.classList.toggle('is-stuck', tabs.getBoundingClientRect().top <= header.offsetHeight + 1);
+      tabs.classList.toggle('is-stuck', tabs.getBoundingClientRect().top <= headerHeight + 1);
     };
     window.addEventListener('scroll', update, { passive: true });
     update();

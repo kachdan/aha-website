@@ -34,14 +34,26 @@ export function icon(name, extraClass = '') {
   return `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 }
 
+const iconAttrs = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+
+/** The drawing inside a Lucide icon, without its <svg> wrapper. */
+const iconShapes = (name) => {
+  const svg = readFileSync(`${lucideDir}${name}.svg`, 'utf8');
+  return svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, ' ').trim();
+};
+
 export function iconSprite() {
-  const symbols = [...used].sort().map((name) => {
-    const svg = readFileSync(`${lucideDir}${name}.svg`, 'utf8');
-    const inner = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1].replace(/\s+/g, ' ').trim();
-    return `<symbol id="i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</symbol>`;
-  });
+  const symbols = [...used].sort().map((name) => `<symbol id="i-${name}" ${iconAttrs}>${iconShapes(name)}</symbol>`);
   return `<svg class="aha-sprite" aria-hidden="true" focusable="false">${symbols.join('')}</svg>`;
 }
+
+/**
+ * Squarespace code blocks can't share a sprite, so each icon is drawn
+ * in place: <use href="#i-phone"/> becomes the phone's own shapes.
+ */
+export const inlineIcons = (markup) =>
+  markup.replace(/<svg class="([^"]*)" aria-hidden="true" focusable="false"><use href="#i-([\w-]+)"\/><\/svg>/g,
+    (_, cls, name) => `<svg class="${cls}" aria-hidden="true" focusable="false" ${iconAttrs} width="24" height="24">${iconShapes(name)}</svg>`);
 
 /* ---------- Links and buttons ---------- */
 

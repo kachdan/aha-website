@@ -36,7 +36,7 @@ function servicesDropdown(currentHref) {
   return `<div class="aha-menu" id="services-menu"><div class="aha-menu__groups">${groups}</div><p class="aha-menu__footer"><a href="services.html">See all services${icon('arrow-right')}</a></p></div>`;
 }
 
-function header({ section, href }) {
+export function siteHeader({ section, href }) {
   const items = mainNav
     .map(({ label, href: to }) => {
       const current = label === section ? ' aria-current="page"' : '';
@@ -56,7 +56,7 @@ function header({ section, href }) {
 
 /* ---------- Footer ---------- */
 
-function footer() {
+export function siteFooter() {
   const list = (items) => `<ul>${items.map(({ label, href }) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>`;
   const { address, phone, email, hours } = business;
   return join(
@@ -119,9 +119,10 @@ function localBusiness() {
  * @param {string} [page.bodyClass]
  */
 export function renderPage({ title, description, section, href, body, bodyClass = '' }) {
+  const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
   const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
-  const shell = header({ section, href }) + main + footer();
+  const shell = siteHeader({ section, href }) + main + siteFooter();
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',
@@ -137,7 +138,7 @@ export function renderPage({ title, description, section, href, body, bodyClass 
     '<link rel="stylesheet" href="assets/aha.css">\n',
     localBusiness(),
     '\n</head>\n',
-    `<body${bodyClass ? ` class="${bodyClass}"` : ''}>\n`,
+    `<body class="${classes}">\n`,
     `<a class="aha-skip" href="#main">Skip to main content</a>\n`,
     `<svg class="aha-sprite" aria-hidden="true" focusable="false">${logoSymbol}</svg>\n`,
     iconSprite(),

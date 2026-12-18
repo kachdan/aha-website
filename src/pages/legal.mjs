@@ -29,7 +29,7 @@ export const legal = () =>
 export const notFound = () => ({
   href: '404.html',
   title: 'Page not found',
-  description: 'This page isn\u2019t here. Head back to the home page, or call or text Alternative Heating & Air at 404.732.6500.',
+  description: 'This page isn\u2019t here. It may have moved when the site was updated. Head to the home page, or call or text us at 404.732.6500.',
   section: null,
   body: hero({
     eyebrow: 'Page not found',
