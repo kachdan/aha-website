@@ -83,27 +83,16 @@ const stars = (label = '5 out of 5 stars') =>
 
 const avatar = (name) => `<span class="aha-avatar" aria-hidden="true">${initials(name)}</span>`;
 
-/** Short version for the home page: three cards. */
-export const reviewCards = () =>
-  section(
-    join(
-      eyebrow('Reviews'),
-      '<h2>What customers say</h2>',
-      '<div class="aha-grid aha-grid--3">',
-      reviews.slice(0, 3).map(([name, quote]) => `<figure class="aha-card aha-quote"><blockquote><p>&ldquo;${quote}&rdquo;</p></blockquote><figcaption><b>${name}</b><span>Customer</span></figcaption></figure>`),
-      '</div>',
-      `<div class="aha-actions aha-actions--after">${button('See all reviews on Google', links.googleReviews, { variant: 'secondary', external: true })}</div>`,
-    ),
-    { tone: 'blue', id: 'reviews', className: 'aha-review-cards' },
-  );
-
-/** Full version: one featured review and the rest beside it, on navy. */
-export function reviewWall() {
-  const [[leadName, leadQuote], ...rest] = reviews;
+/**
+ * One featured review and the rest beside it, on navy (design E5).
+ * The Reviews page shows all of them; Home and About show the first three.
+ */
+export function reviewWall({ label = 'More reviews', heading = 'In their words', count = reviews.length } = {}) {
+  const [[leadName, leadQuote], ...rest] = reviews.slice(0, count);
   return section(
     join(
       '<div class="aha-reviews__top">',
-      `<div>${eyebrow('More reviews')}<h2>In their words</h2></div>`,
+      `<div>${eyebrow(label)}<h2>${heading}</h2></div>`,
       `<p class="aha-rating"><b>${business.rating.score}</b>${stars(`Rated ${business.rating.score} out of 5`)}<span>on ${business.rating.source}</span></p>`,
       '</div>',
       '<div class="aha-reviews__grid">',
@@ -128,7 +117,8 @@ const planPerks = [
   ['clock', 'Priority service', 'Plan members move up the list.'],
 ];
 
-export const planBand = () =>
+/** Navy by default. The home page uses the light version so it doesn't sit navy against the navy reviews band. */
+export const planBand = ({ tone = 'dark' } = {}) =>
   section(
     join(
       eyebrow('Maintenance plan'),
@@ -139,6 +129,6 @@ export const planBand = () =>
         .join('')}</div>`,
       button('Ask about a plan', 'maintenance-plan.html'),
     ),
-    { tone: 'dark', className: 'aha-plan', id: 'plan' },
+    { tone, className: tone === 'dark' ? 'aha-plan' : 'aha-plan aha-plan--light', id: 'plan' },
   );
 

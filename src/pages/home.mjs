@@ -4,7 +4,7 @@
  */
 import { business } from '../site.mjs';
 import { button, callButton, checklist, eyebrow, icon, join, section } from '../html.mjs';
-import { planBand, reviewCards } from '../sections.mjs';
+import { planBand, reviewWall } from '../sections.mjs';
 
 /**
  * Quick checks for each symptom. Drafts in the AHA voice: a technician
@@ -130,8 +130,8 @@ export function home() {
       ),
       { id: 'services', className: 'aha-section--fade' },
     ),
-    reviewCards(),
-    planBand(),
+    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 3 }),
+    planBand({ tone: 'light' }),
     section(
       `<p class="aha-area-line"><b>Serving ${business.serviceArea.slice(0, -1).join(', ')} and ${business.serviceArea.at(-1)}.</b> <span class="aha-muted">Not sure if we reach you? <a href="services.html#area">See the map</a>, or call and ask.</span></p>`,
       { tone: 'wash', className: 'aha-section--slim' },

@@ -3,7 +3,7 @@
  */
 import { business, links, preview } from '../site.mjs';
 import { button, callButton, callout, checklist, ctaBand, escape, eyebrow, faq, featureCards, hero, icon, join, link, related, section, steps } from '../html.mjs';
-import { reviewCards, reviewWall, serviceArea } from '../sections.mjs';
+import { reviewWall, serviceArea } from '../sections.mjs';
 
 /* ---------- About ---------- */
 
@@ -38,7 +38,7 @@ export function about() {
       ])}`,
       { className: 'aha-section--flush-top' },
     ),
-    reviewCards(),
+    reviewWall({ label: 'Reviews', heading: 'What customers say', count: 3 }),
     serviceArea(),
     ctaBand(),
   );
