@@ -2,8 +2,8 @@
  * The page shell: head, header with the main menu, footer.
  */
 import { readFileSync } from 'node:fs';
-import { business, footerNav, mainNav, preview, servicesMenu } from './site.mjs';
-import { button, escape, icon, iconSprite, join } from './html.mjs';
+import { business, footerNav, links, mainNav, preview, servicesMenu } from './site.mjs';
+import { button, escape, icon, iconSprite, join, link } from './html.mjs';
 
 /** The logo as a symbol. Its two colors follow CSS, so the footer can show it in white. */
 const logoSvg = readFileSync(new URL('./assets/img/logo.svg', import.meta.url), 'utf8');
@@ -56,6 +56,18 @@ export function siteHeader({ section, href }) {
 
 /* ---------- Footer ---------- */
 
+/** Facebook's own filled "f", so the mark reads as Facebook at a glance. */
+const facebookMark =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14C11.93 2 10 3.66 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>';
+
+/** The one social link on the site: a small card under the footer tagline (Figma F1b). */
+const facebookCard = () =>
+  link(
+    `<span class="aha-social__mark">${facebookMark}</span><span class="aha-social__text"><b>Follow us on Facebook</b><span>News and tips from Victor and the crew</span></span>`,
+    links.facebook,
+    { className: 'aha-social aha-glow', external: true },
+  );
+
 export function siteFooter({ href } = {}) {
   const list = (items) =>
     `<ul>${items.map(({ label, href: to }) => `<li><a href="${to}"${to === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>`;
@@ -63,7 +75,7 @@ export function siteFooter({ href } = {}) {
   return join(
     '<footer class="aha-footer"><div class="aha-container">',
     '<div class="aha-footer__grid">',
-    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p></div>`,
+    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p>${facebookCard()}</div>`,
     `<nav aria-labelledby="footer-company"><h2 id="footer-company">Company</h2>${list(footerNav.company)}</nav>`,
     '<div><h2>Contact</h2><ul>',
     `<li><a href="${phone.href}">${phone.display}</a></li>`,
@@ -99,6 +111,7 @@ function localBusiness() {
       postalCode: address.postalCode,
       addressCountry: 'US',
     },
+    sameAs: [links.facebook],
     areaServed: business.serviceArea.map((city) => ({ '@type': 'City', name: `${city}, GA` })),
     openingHoursSpecification: [
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:00' },

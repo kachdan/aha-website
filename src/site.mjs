@@ -47,6 +47,7 @@ export const links = {
   financing: 'https://www.payzer.com/index.php/Account/FinancingOptions/b/5870',
   map: 'https://www.google.com/maps/search/?api=1&query=1040+Haw+Creek+Drive+Cumming+GA+30041',
   openStreetMap: 'https://www.openstreetmap.org/copyright',
+  facebook: 'https://www.facebook.com/alternativeheatingairga',
 };
 
 /** The six top-level menu items. Services also opens the services menu. */
