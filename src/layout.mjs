@@ -1,0 +1,148 @@
+/**
+ * The page shell: head, header with the main menu, footer.
+ */
+import { readFileSync } from 'node:fs';
+import { business, footerNav, mainNav, preview, servicesMenu } from './site.mjs';
+import { button, escape, icon, iconSprite, join } from './html.mjs';
+
+/** The logo as a symbol. Its two colors follow CSS, so the footer can show it in white. */
+const logoSvg = readFileSync(new URL('./assets/img/logo.svg', import.meta.url), 'utf8');
+const logoSymbol = logoSvg
+  .replace(/<svg[^>]*>/, '<symbol id="aha-logo" viewBox="0 0 398 77">')
+  .replace('</svg>', '</symbol>')
+  .replace(/fill="#F15A24"/gi, 'fill="var(--aha-logo-heat)"')
+  .replace(/fill="#3B6C89"/gi, 'fill="var(--aha-logo-cool)"')
+  .replace(/\s*\n\s*/g, '');
+
+const logo = (className, labelled) =>
+  labelled
+    ? `<svg class="${className}" role="img" aria-label="${escape(business.name)}"><use href="#aha-logo"/></svg>`
+    : `<svg class="${className}" aria-hidden="true" focusable="false"><use href="#aha-logo"/></svg>`;
+
+/* ---------- Header ---------- */
+
+function servicesDropdown(currentHref) {
+  const groups = servicesMenu
+    .map(
+      ({ heading, items }) =>
+        `<div class="aha-menu__group"><p class="aha-menu__heading">${heading}</p><ul>${items
+          .map(({ icon: iconName, label, href }) => {
+            const current = href === currentHref ? ' aria-current="page"' : '';
+            return `<li><a href="${href}"${current}>${icon(iconName)}<span>${label}</span></a></li>`;
+          })
+          .join('')}</ul></div>`,
+    )
+    .join('');
+  return `<div class="aha-menu" id="services-menu"><div class="aha-menu__groups">${groups}</div><p class="aha-menu__footer"><a href="services.html">See all services${icon('arrow-right')}</a></p></div>`;
+}
+
+function header({ section, href }) {
+  const items = mainNav
+    .map(({ label, href: to }) => {
+      const current = label === section ? ' aria-current="page"' : '';
+      if (label !== 'Services') return `<li><a href="${to}"${current}>${label}</a></li>`;
+      return `<li class="aha-nav__services"><a href="${to}"${current}>${label}</a><button class="aha-nav__toggle" type="button" aria-expanded="false" aria-controls="services-menu" aria-label="Show all services">${icon('chevron-down')}</button>${servicesDropdown(href)}</li>`;
+    })
+    .join('');
+  return join(
+    '<header class="aha-header"><div class="aha-header__inner">',
+    `<a class="aha-header__home" href="index.html">${logo('aha-logo', true)}</a>`,
+    `<nav class="aha-nav" id="site-nav" aria-label="Main"><ul>${items}</ul></nav>`,
+    `<a class="aha-btn aha-btn--primary aha-btn--small aha-glow aha-header__call" href="${business.phone.href}">${icon('phone')}<span>${business.phone.display}</span><span class="aha-sr-only"> (call)</span></a>`,
+    `<button class="aha-header__menu" type="button" aria-expanded="false" aria-controls="site-nav">${icon('menu', 'aha-header__menu-open')}${icon('x', 'aha-header__menu-close')}<span class="aha-sr-only">Menu</span></button>`,
+    '</div></header>',
+  );
+}
+
+/* ---------- Footer ---------- */
+
+function footer() {
+  const list = (items) => `<ul>${items.map(({ label, href }) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>`;
+  const { address, phone, email, hours } = business;
+  return join(
+    '<footer class="aha-footer"><div class="aha-container">',
+    '<div class="aha-footer__grid">',
+    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p></div>`,
+    `<nav aria-labelledby="footer-company"><h2 id="footer-company">Company</h2>${list(footerNav.company)}</nav>`,
+    '<div><h2>Contact</h2><ul>',
+    `<li><a href="${phone.href}">${phone.display}</a></li>`,
+    `<li><a href="mailto:${email}">${email}</a></li>`,
+    `<li>${address.street}<br>${address.city}, ${address.region} ${address.postalCode}</li>`,
+    `<li>${hours.lines.join('<br>')}</li>`,
+    '</ul></div>',
+    `<nav aria-labelledby="footer-policies"><h2 id="footer-policies">Policies</h2>${list(footerNav.policies)}</nav>`,
+    '</div>',
+    `<p class="aha-footer__legal">&copy; ${new Date().getFullYear()} ${escape(business.legalName)} All rights reserved.</p>`,
+    '</div></footer>',
+  );
+}
+
+/* ---------- Structured data ----------
+ * Tells search engines and AI tools the business facts.
+ */
+
+function localBusiness() {
+  const { address } = business;
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'HVACBusiness',
+    name: business.name,
+    telephone: '+1-404-732-6500',
+    email: business.email,
+    foundingDate: String(business.since),
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: address.street,
+      addressLocality: address.city,
+      addressRegion: address.region,
+      postalCode: address.postalCode,
+      addressCountry: 'US',
+    },
+    areaServed: business.serviceArea.map((city) => ({ '@type': 'City', name: `${city}, GA` })),
+    openingHoursSpecification: [
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:00' },
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '10:00', closes: '14:00' },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
+/* ---------- Whole page ---------- */
+
+/**
+ * @param {object} page
+ * @param {string} page.title        Shown in the tab, before the business name.
+ * @param {string} page.description  The search snippet, 120 to 160 characters.
+ * @param {string} page.section      Which main menu item is current.
+ * @param {string} page.href         This page's file, so the services menu can mark it.
+ * @param {string} page.body         The page content.
+ * @param {string} [page.bodyClass]
+ */
+export function renderPage({ title, description, section, href, body, bodyClass = '' }) {
+  const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
+  const main = `<main id="main">${body}</main>`;
+  const shell = header({ section, href }) + main + footer();
+  // The sprite is built last, once every icon on the page has been used.
+  return join(
+    '<!DOCTYPE html>\n<html lang="en">\n<head>\n',
+    '<meta charset="utf-8">\n',
+    '<meta name="viewport" content="width=device-width,initial-scale=1">\n',
+    `<title>${escape(docTitle)}</title>\n`,
+    `<meta name="description" content="${escape(description)}">\n`,
+    preview.noindex && '<meta name="robots" content="noindex, nofollow">\n',
+    '<meta name="theme-color" content="#11374c">\n',
+    '<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">\n',
+    '<link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>\n',
+    '<link rel="preload" href="assets/fonts/source-sans-3-variable.woff2" as="font" type="font/woff2" crossorigin>\n',
+    '<link rel="stylesheet" href="assets/aha.css">\n',
+    localBusiness(),
+    '\n</head>\n',
+    `<body${bodyClass ? ` class="${bodyClass}"` : ''}>\n`,
+    `<a class="aha-skip" href="#main">Skip to main content</a>\n`,
+    `<svg class="aha-sprite" aria-hidden="true" focusable="false">${logoSymbol}</svg>\n`,
+    iconSprite(),
+    '\n',
+    shell,
+    '\n<script src="assets/site.js" defer></script>\n</body>\n</html>\n',
+  );
+}
