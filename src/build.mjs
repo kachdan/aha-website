@@ -27,7 +27,7 @@ const pages = [
   reviews,
   financing,
   contact,
-  ...legal().map((page) => () => page),
+  ...legal,
   notFound,
 ];
 

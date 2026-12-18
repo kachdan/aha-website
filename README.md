@@ -26,11 +26,16 @@ The design lives in Figma: *AHA | Brand Book & Design System*, page *Website*. F
 You need Node 20 or newer.
 
 ```sh
-npm install          # once
-npm run build        # writes the site into docs/
-npm run serve        # preview at http://localhost:4173
-npm test             # links, page facts, accessibility and behavior checks
+npm install                      # once
+npx playwright install chromium  # once, for the tests
+npm run build                    # writes the site into docs/ and squarespace/blocks/
+npm run serve                    # preview at http://localhost:4173
+npm test                         # links, page facts, accessibility and behavior checks
 ```
+
+To test with a Chrome you already have, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/google-chrome npm test`.
+
+The footer year comes from the build date, so a build in January shows the new year without a source change.
 
 Edit files in `src/`, never in `docs/`. The build replaces `docs/` every time.
 
@@ -46,7 +51,18 @@ src/
   scripts/site.js       Menu, services menu, tabs, symptom picker, glow, form check.
   assets/               Fonts, the hero photo and the logo.
 tests/                  Automated checks, run with npm test.
+squarespace/            Built code blocks for Squarespace (see below).
 ```
+
+## Squarespace
+
+`npm run build` also writes every section as its own code block in `squarespace/blocks/<page>/`, numbered in page order, plus `squarespace/header.html` and `squarespace/footer.html`. Each block is wrapped in `<div class="aha-sqs">` and draws its icons in place, so it needs nothing but the shared stylesheet:
+
+```html
+<link rel="stylesheet" href="https://kachdan.github.io/aha-website/assets/aha.css">
+```
+
+The stylesheet only styles our own markup (`.aha-page` and `.aha-sqs`), so loading it never changes Squarespace's own content. The fine tuning for Squarespace's type scale and spacing happens on the first live page.
 
 ## Rules this code follows
 
@@ -70,13 +86,17 @@ tests/                  Automated checks, run with npm test.
 
 These are left out or marked until Victor confirms them at the walkthrough:
 
-- Payzer account still active, the official logo, and the financing answers
-- Maintenance plan price, and the plan details as written
-- Install time, licensed and insured wording, "full crew on install day"
+The site shows the approved wording for these, so the preview can be reviewed as a whole. Confirm each one before launch:
+
+- Payzer account still active, the official logo, and the financing details (credit levels, "reviewed in seconds")
+- Maintenance plan price, and the plan details (two tune-ups, 10% off service calls, priority service)
+- Install time ("most replacements are done in a day") and "full crew on install day"
 - The quick checks on the home page and service pages, read by a technician
-- Which address to show online (listings still show the old Suwanee address)
-- Whether the six review quotes can be shown with Google stars
-- The policy pages, read by a qualified person
+- Which address to show online. Older listings still show the Suwanee address.
+- Whether the six review quotes can show Google stars. The 5.0 rating and the review count are from Google.
+- The policy pages, read by a qualified person, and their "Last updated" date at launch
+
+Confirmed: licensed and insured, Saturday hours, since 2002.
 
 ---
 

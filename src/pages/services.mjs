@@ -68,7 +68,7 @@ export function services() {
           `<div class="aha-panel"><p class="aha-panel__title">What we do</p>${checklist(work)}</div>`,
           '</div>',
         ),
-        { id, tone: n % 2 ? 'pale' : 'light' },
+        { id, tone: n % 2 ? 'wash' : 'light' },
       ),
     ),
     planBand(),

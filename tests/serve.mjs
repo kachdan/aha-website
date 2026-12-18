@@ -2,6 +2,8 @@
  * A tiny static server for docs/, used by the tests and for local preview.
  *
  *   npm run serve        then open http://localhost:4173
+ *
+ * It answers at /aha-website/ too, the way GitHub Pages does.
  */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -21,7 +23,15 @@ const types = {
 
 export function startServer(port = 4173) {
   const server = createServer(async (req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try {
+      path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
+    // Same addresses as GitHub Pages: /aha-website/ is the site folder.
+    path = path.replace(/^\/aha-website(?=\/|$)/, '') || '/';
     const file = normalize(join(root, path === '/' ? 'index.html' : path));
     if (!file.startsWith(root)) {
       res.writeHead(403).end();

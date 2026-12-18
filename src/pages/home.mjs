@@ -21,6 +21,7 @@ const symptoms = [
       'The breaker hasn&rsquo;t tripped. If it trips again, leave it off and call us.',
     ],
     warning: 'Smell gas? Leave the house first, then call 911 or your gas company.',
+    next: 'More help: <a href="furnace-repair.html">furnace repair</a>, <a href="ac-repair.html">AC repair</a> and <a href="heat-pump-repair.html">heat pump repair</a>.',
   },
   {
     id: 'uneven',
@@ -42,7 +43,7 @@ const symptoms = [
       'Look at the outdoor unit for sticks or leaves caught in it.',
       'Grinding, screeching or a burning smell? Turn the system off at the thermostat.',
     ],
-    next: 'A new noise usually means a part is wearing out. It&rsquo;s cheaper to fix before it quits.',
+    next: 'A new noise usually means a part is wearing out. It&rsquo;s cheaper to fix before it quits. More on <a href="furnace-repair.html">furnace repair</a> and <a href="ac-repair.html">AC repair</a>.',
   },
   {
     id: 'leak',
@@ -53,7 +54,7 @@ const symptoms = [
       'Check for ice on the copper lines. A clogged filter can freeze them.',
       'Wipe up the water, and keep it away from outlets and the unit&rsquo;s wiring.',
     ],
-    next: 'Most leaks come from a clogged drain line or a frozen coil. Both are quick fixes when caught early.',
+    next: 'Most leaks come from a clogged drain line or a frozen coil. Both are quick fixes when caught early. More on <a href="ac-repair.html">AC repair</a>.',
   },
   {
     id: 'bill',
@@ -113,7 +114,7 @@ export function home() {
     // The answer
     section(
       `<div class="aha-answer aha-card"><div id="answer" aria-live="polite">${answers()}</div><div class="aha-answer__actions"><p>Still not right? Call or text us. We&rsquo;ll find a time that works.</p>${callButton()}${button('Schedule service', 'contact.html#request', { variant: 'secondary' })}</div></div>`,
-      { tone: 'tint', className: 'aha-answer-band', id: 'answer-band' },
+      { tone: 'blue', className: 'aha-answer-band', id: 'answer-band' },
     ),
     // Services
     section(
@@ -133,7 +134,7 @@ export function home() {
     planBand(),
     section(
       `<p class="aha-area-line"><b>Serving ${business.serviceArea.slice(0, -1).join(', ')} and ${business.serviceArea.at(-1)}.</b> <span class="aha-muted">Not sure if we reach you? <a href="services.html#area">See the map</a>, or call and ask.</span></p>`,
-      { tone: 'pale', className: 'aha-section--slim' },
+      { tone: 'wash', className: 'aha-section--slim' },
     ),
   );
   return {

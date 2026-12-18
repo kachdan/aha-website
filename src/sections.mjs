@@ -14,12 +14,12 @@ import { button, eyebrow, icon, join, link, section } from './html.mjs';
 const mapBase = readFileSync(new URL('./content/map-base.svg', import.meta.url), 'utf8');
 const frame = { west: -84.32, east: -83.9, south: 33.92, north: 34.26 };
 const towns = [
-  // [name, latitude, longitude, label side]
+  // [name, latitude, longitude, label side, label side on small screens]
   ['Cumming', 34.20694, -84.13917, 'right'],
   ['Alpharetta', 34.0725, -84.25833, 'right'],
   ['Johns Creek', 34.03333, -84.20278, 'right'],
   ['Duluth', 34.00528, -84.14917, 'right'],
-  ['Suwanee', 34.05083, -84.06861, 'left'],
+  ['Suwanee', 34.05083, -84.06861, 'left', 'right'],
   ['Sugar Hill', 34.085962, -84.03397, 'right'],
   ['Buford', 34.13639, -84.03306, 'right'],
   ['Lawrenceville', 33.95222, -83.99333, 'left'],
@@ -31,20 +31,22 @@ const y = (lat) => ((frame.north - lat) / (frame.north - frame.south)) * 100;
 const pin =
   '<svg class="aha-map__pin" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.2"/></svg>';
 
-export function serviceAreaMap() {
+function serviceAreaMap() {
   const pins = towns
-    .map(([name, lat, lon, side]) => `<li class="aha-map__town aha-map__town--${side}" style="left:${pct(x(lon))};top:${pct(y(lat))}">${pin}<span>${name}</span></li>`)
+    .map(([name, lat, lon, side, small = side]) => `<li class="aha-map__town aha-map__town--${side}${small !== side ? ` aha-map__town--${small}-small` : ''}" style="left:${pct(x(lon))};top:${pct(y(lat))}">${pin}<span>${name}</span></li>`)
     .join('');
+  // [label, key, left %, top %, and on small screens where the big spot is crowded: left %, top %]
   const roads = [
     ['Lake Lanier', 'lake', 77, 7.5],
-    ['GA 400', 'ga400', 25, 43.7],
-    ['I-85', 'i85', 53, 76.5],
+    ['GA 400', 'ga400', 25, 43.7, 30.7, 32],
+    ['I-85', 'i85', 53, 76.5, 32, 95],
     ['I-985', 'i985', 93, 27.3],
   ]
-    .map(([label, key, left, top]) => `<span class="aha-map__label aha-map__label--${key}" style="left:${left}%;top:${top}%">${label}</span>`)
+    .map(([label, key, left, top, smallLeft = left, smallTop = top]) =>
+      `<span class="aha-map__label aha-map__label--${key}" style="--x:${left}%;--y:${top}%;--x-small:${smallLeft}%;--y-small:${smallTop}%">${label}</span>`)
     .join('');
   return join(
-    '<figure class="aha-map">',
+    '<figure class="aha-map" aria-label="Service area map">',
     `<svg class="aha-map__base" viewBox="0 0 620 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mapBase}</svg>`,
     `<div class="aha-map__labels" aria-hidden="true">${roads}</div>`,
     `<ul class="aha-map__towns" aria-label="Towns we serve">${pins}</ul>`,
@@ -56,7 +58,7 @@ export function serviceAreaMap() {
 export const serviceArea = () =>
   section(
     `<div class="aha-area"><div>${eyebrow('Where we work')}<h2>North of Atlanta, and nearby</h2><p class="aha-muted">Based in ${business.address.city}. Not sure if we reach you? Call and ask.</p></div>${serviceAreaMap()}</div>`,
-    { id: 'area' },
+    { id: 'area', tone: 'blue' },
   );
 
 /* ---------- Reviews ----------
@@ -76,7 +78,7 @@ export const reviews = [
 const initials = (name) => (name.startsWith('Junction') ? 'JV' : name.split(' ').map((w) => w[0]).join('').slice(0, 2));
 
 const starPath = 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z';
-export const stars = (label = '5 out of 5 stars') =>
+const stars = (label = '5 out of 5 stars') =>
   `<span class="aha-stars" role="img" aria-label="${label}">${`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${starPath}"/></svg>`.repeat(5)}</span>`;
 
 const avatar = (name) => `<span class="aha-avatar" aria-hidden="true">${initials(name)}</span>`;
@@ -92,7 +94,7 @@ export const reviewCards = () =>
       '</div>',
       `<div class="aha-actions aha-actions--after">${button('See all reviews on Google', links.googleReviews, { variant: 'secondary', external: true })}</div>`,
     ),
-    { tone: 'tint', id: 'reviews' },
+    { tone: 'blue', id: 'reviews', className: 'aha-review-cards' },
   );
 
 /** Full version: one featured review and the rest beside it, on navy. */
@@ -107,7 +109,7 @@ export function reviewWall() {
       '<div class="aha-reviews__grid">',
       `<figure class="aha-review-feature"><span class="aha-review-feature__mark" aria-hidden="true">&ldquo;</span><blockquote><p>${leadQuote}</p></blockquote><figcaption>${avatar(leadName)}<span><b>${leadName}</b>${stars()}</span></figcaption></figure>`,
       '<div class="aha-review-list">',
-      rest.map(([name, quote]) => `<figure class="aha-review">${avatar(name)}<div><blockquote><p>&ldquo;${quote}&rdquo;</p></blockquote><figcaption><b>${name}</b>${stars()}</figcaption></div></figure>`),
+      rest.map(([name, quote]) => `<figure class="aha-review">${avatar(name)}<blockquote><p>&ldquo;${quote}&rdquo;</p></blockquote><figcaption><b>${name}</b>${stars()}</figcaption></figure>`),
       '</div></div>',
       '<div class="aha-actions aha-actions--after">',
       button('Worked with us? Leave a review', links.leaveReview, { variant: 'secondary', external: true }),
@@ -120,7 +122,7 @@ export function reviewWall() {
 
 /* ---------- Maintenance plan band ---------- */
 
-export const planPerks = [
+const planPerks = [
   ['calendar-check', 'Two tune-ups', 'We check the system before the weather turns, hot or cold.'],
   ['credit-card', '10% off service calls', 'On future service calls while you&rsquo;re on the plan.'],
   ['clock', 'Priority service', 'Plan members move up the list.'],

@@ -23,6 +23,8 @@ export const business = {
   },
   hours: {
     short: 'Monday to Friday 8 to 5, Saturday 10 to 2',
+    compact: 'Mon to Fri 8 to 5, Sat 10 to 2',
+    sentence: 'Monday to Friday 8 to 5, and Saturday 10 to 2.',
     lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, 10 AM to 2 PM'],
   },
   serviceArea: [
@@ -93,5 +95,7 @@ export const footerNav = {
  */
 export const preview = {
   noindex: true,
+  /** GitHub Pages serves the repo under this folder. */
+  basePath: '/aha-website/',
   formNote: "This preview doesn't send messages. On the real site, this goes straight to the office.",
 };

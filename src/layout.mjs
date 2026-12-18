@@ -39,7 +39,7 @@ function servicesDropdown(currentHref) {
 export function siteHeader({ section, href }) {
   const items = mainNav
     .map(({ label, href: to }) => {
-      const current = label === section ? ' aria-current="page"' : '';
+      const current = label !== section ? '' : to === href ? ' aria-current="page"' : ' aria-current="true"';
       if (label !== 'Services') return `<li><a href="${to}"${current}>${label}</a></li>`;
       return `<li class="aha-nav__services"><a href="${to}"${current}>${label}</a><button class="aha-nav__toggle" type="button" aria-expanded="false" aria-controls="services-menu" aria-label="Show all services">${icon('chevron-down')}</button>${servicesDropdown(href)}</li>`;
     })
@@ -47,17 +47,18 @@ export function siteHeader({ section, href }) {
   return join(
     '<header class="aha-header"><div class="aha-header__inner">',
     `<a class="aha-header__home" href="index.html">${logo('aha-logo', true)}</a>`,
-    `<nav class="aha-nav" id="site-nav" aria-label="Main"><ul>${items}</ul></nav>`,
-    `<a class="aha-btn aha-btn--primary aha-btn--small aha-glow aha-header__call" href="${business.phone.href}">${icon('phone')}<span>${business.phone.display}</span><span class="aha-sr-only"> (call)</span></a>`,
     `<button class="aha-header__menu" type="button" aria-expanded="false" aria-controls="site-nav">${icon('menu', 'aha-header__menu-open')}${icon('x', 'aha-header__menu-close')}<span class="aha-sr-only">Menu</span></button>`,
+    `<nav class="aha-nav" id="site-nav" aria-label="Main"><ul>${items}</ul></nav>`,
+    `<a class="aha-btn aha-btn--primary aha-btn--small aha-glow aha-header__call" href="${business.phone.href}">${icon('phone')}<span class="aha-sr-only">Call </span><span class="aha-header__call-number">${business.phone.display}</span></a>`,
     '</div></header>',
   );
 }
 
 /* ---------- Footer ---------- */
 
-export function siteFooter() {
-  const list = (items) => `<ul>${items.map(({ label, href }) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>`;
+export function siteFooter({ href } = {}) {
+  const list = (items) =>
+    `<ul>${items.map(({ label, href: to }) => `<li><a href="${to}"${to === href ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul>`;
   const { address, phone, email, hours } = business;
   return join(
     '<footer class="aha-footer"><div class="aha-container">',
@@ -107,6 +108,13 @@ function localBusiness() {
   return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
 }
 
+/**
+ * GitHub Pages shows 404.html for any missing address, even a deep one
+ * like /aha-website/a/b/. Point its relative links back at the site folder.
+ */
+const notFoundBase = () =>
+  `<script>(function(){var b=${JSON.stringify(preview.basePath)},p=location.pathname,i=p.indexOf(b);document.write('<base href="'+(i>-1?p.slice(0,i+b.length):'/')+'">')})()</script>\n`;
+
 /* ---------- Whole page ---------- */
 
 /**
@@ -122,11 +130,12 @@ export function renderPage({ title, description, section, href, body, bodyClass 
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
   const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
-  const shell = siteHeader({ section, href }) + main + siteFooter();
+  const shell = siteHeader({ section, href }) + main + siteFooter({ href });
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',
     '<meta charset="utf-8">\n',
+    href === '404.html' && notFoundBase(),
     '<meta name="viewport" content="width=device-width,initial-scale=1">\n',
     `<title>${escape(docTitle)}</title>\n`,
     `<meta name="description" content="${escape(description)}">\n`,

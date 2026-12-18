@@ -8,26 +8,42 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const wide = window.matchMedia('(hover: hover) and (min-width: 1001px)');
+  // Matches the 1100px header breakpoint in aha.css.
+  const wide = window.matchMedia('(hover: hover) and (min-width: 1101px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Header height, for the sticky tabs ---------- */
 
   const header = $('.aha-header');
+  const menuButton = $('.aha-header__menu');
+  const nav = $('#site-nav');
   if (header) {
-    const setHeaderHeight = () =>
-      document.documentElement.style.setProperty('--aha-header-h', `${header.getBoundingClientRect().height}px`);
+    const setHeaderHeight = () => {
+      if (nav && nav.classList.contains('is-open')) return;
+      const height = `${header.getBoundingClientRect().height}px`;
+      document.documentElement.style.setProperty('--aha-header-h', height);
+      document.documentElement.style.setProperty('--aha-header-closed-h', height);
+    };
     setHeaderHeight();
     window.addEventListener('resize', setHeaderHeight);
   }
 
   /* ---------- Phone menu ---------- */
 
-  const menuButton = $('.aha-header__menu');
-  const nav = $('#site-nav');
   if (menuButton && nav) {
-    menuButton.addEventListener('click', () => {
-      const open = nav.classList.toggle('is-open');
+    const setMenu = (open) => {
+      nav.classList.toggle('is-open', open);
       menuButton.setAttribute('aria-expanded', String(open));
+    };
+    menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && nav.classList.contains('is-open') && !$('.aha-nav__services.is-open')) {
+        setMenu(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (nav.classList.contains('is-open') && !header.contains(event.target)) setMenu(false);
     });
   }
 
@@ -42,6 +58,7 @@
 
   function setUpServicesMenu() {
     let timer;
+    let hoverOpenedAt = 0;
 
     const setOpen = (open) => {
       services.classList.toggle('is-open', open);
@@ -52,12 +69,17 @@
     toggle.addEventListener('click', (event) => {
       event.stopPropagation();
       clearTimeout(timer);
+      // Hovering opened it a moment ago: this click means "open", not "close".
+      if (isOpen() && Date.now() - hoverOpenedAt < 600) return;
       setOpen(!isOpen());
     });
     services.addEventListener('pointerenter', () => {
       if (!wide.matches) return;
       clearTimeout(timer);
-      timer = setTimeout(() => setOpen(true), 120);
+      timer = setTimeout(() => {
+        if (!isOpen()) hoverOpenedAt = Date.now();
+        setOpen(true);
+      }, 120);
     });
     services.addEventListener('pointerleave', () => {
       if (!wide.matches) return;
@@ -111,7 +133,7 @@
         if (i === current) {
           if (!a.hasAttribute('aria-current')) {
             a.setAttribute('aria-current', 'true');
-            list.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' });
+            list.scrollTo({ left: a.offsetLeft - 24, behavior: calm.matches ? 'auto' : 'smooth' });
           }
         } else {
           a.removeAttribute('aria-current');
@@ -142,9 +164,11 @@
   const form = $('#request');
   if (form) {
     const required = $$('[required]', form);
+    const valid = (field) =>
+      field.type === 'tel' ? field.value.replace(/\D/g, '').length >= 10 : field.value.trim() !== '';
     const check = (field) => {
       const error = document.getElementById(`${field.id}-error`);
-      const ok = field.value.trim() !== '';
+      const ok = valid(field);
       field.setAttribute('aria-invalid', String(!ok));
       if (error) error.hidden = ok;
       return ok;
@@ -156,7 +180,7 @@
       const status = $('#request-status');
       if (bad.length) {
         bad[0].focus();
-        status.textContent = 'Please fill in the fields marked required.';
+        status.textContent = 'Please check the fields marked required.';
         return;
       }
       status.textContent = form.dataset.previewNote;

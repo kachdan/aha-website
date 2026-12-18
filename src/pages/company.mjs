@@ -11,7 +11,7 @@ export function about() {
   const proof = [
     ['house', `Local since ${business.since}`, 'Serving the Atlanta area'],
     ['shield-check', 'Licensed and insured', 'Ask for proof any time'],
-    ['message-square', 'Call or text', 'A real person, Mon to Fri 8 to 5, Sat 10 to 2'],
+    ['message-square', 'Call or text', `A real person, ${business.hours.compact}`],
   ];
   const body = join(
     hero({
@@ -94,7 +94,7 @@ export function financing() {
         ['clock', 'Quick answers', 'In most cases, applications are reviewed in seconds.'],
         ['wrench', 'Fix it now', 'Don&rsquo;t wait out a broken system because of the timing.'],
       ])}`,
-      { tone: 'pale' },
+      { tone: 'wash' },
     ),
     section(
       `<div class="aha-split aha-split--center"><div><h2>Before you apply</h2>${checklist([
@@ -110,7 +110,7 @@ export function financing() {
         ['Get your price', 'We look at the system and give you the options and the price.'],
         ['Apply and pick a plan', 'Apply online, choose a monthly payment, and we schedule the work.'],
       ])}`,
-      { tone: 'tint' },
+      { tone: 'blue' },
     ),
     section(
       join(
@@ -145,8 +145,8 @@ export function contact() {
     `<form class="aha-form" id="request" novalidate data-preview-note="${escape(preview.formNote)}">`,
     '<h2 class="aha-form__title">Send us a note</h2>',
     '<p class="aha-form__hint">All fields marked required must be filled in.</p>',
-    '<div class="aha-field"><label for="f-name">Name <span class="aha-field__req">(required)</span></label><input id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-error"><p class="aha-field__error" id="f-name-error" hidden>Please enter your name.</p></div>',
-    '<div class="aha-field"><label for="f-phone">Phone number <span class="aha-field__req">(required)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="f-phone-help f-phone-error"><p class="aha-field__help" id="f-phone-help">We only use this to call you back.</p><p class="aha-field__error" id="f-phone-error" hidden>Please enter a phone number we can call.</p></div>',
+    '<div class="aha-field"><label for="f-name">Name <span class="aha-field__req">(required)</span></label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error"><p class="aha-field__error" id="f-name-error" hidden>Please enter your name.</p></div>',
+    '<div class="aha-field"><label for="f-phone">Phone number <span class="aha-field__req">(required)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="f-phone-help f-phone-error"><p class="aha-field__help" id="f-phone-help">We only use this to call you back.</p><p class="aha-field__error" id="f-phone-error" hidden>Please enter a 10 digit phone number we can call.</p></div>',
     '<div class="aha-field"><label for="f-service">Service</label><select id="f-service" name="service"><option value="">Choose a service</option><option>Repair</option><option>New system</option><option>Ductless mini split</option><option>Maintenance plan</option><option>Something else</option></select></div>',
     '<div class="aha-field"><label for="f-details">Details</label><textarea id="f-details" name="details" rows="4" aria-describedby="f-details-help"></textarea><p class="aha-field__help" id="f-details-help">What is the system doing?</p></div>',
     '<button class="aha-btn aha-btn--primary aha-glow" type="submit"><span>Request a call back</span></button>',
@@ -181,11 +181,11 @@ export function contact() {
           ['What areas do you cover?', `${business.serviceArea.slice(0, -1).join(', ')}, ${business.serviceArea.at(-1)} and nearby. If you&rsquo;re close, call and ask.`],
           ['What&rsquo;s in the maintenance plan?', 'Two tune-ups a year, 10% off future service calls, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
           ['Do you offer financing?', 'Yes, through an outside financing company. <a href="financing.html">More on financing</a>'],
-          ['When are you open?', 'Monday to Friday 8 to 5, and Saturday 10 to 2.'],
+          ['When are you open?', business.hours.sentence],
           ['Do you work on heat pumps and furnaces?', 'Yes, both. <a href="heat-pump-repair.html">Heat pump repair</a> and <a href="furnace-repair.html">furnace repair</a>.'],
         ]),
       ),
-      { tone: 'pale' },
+      { tone: 'wash' },
     ),
     serviceArea(),
   );

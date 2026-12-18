@@ -61,7 +61,7 @@ describe('page facts', () => {
 describe('links', () => {
   for (const page of pages) {
     test(page, () => {
-      const source = html[page];
+      const source = html[page].replace(/<script[\s\S]*?<\/script>/g, '');
       for (const [, href] of source.matchAll(/\shref="([^"]+)"/g)) {
         if (/^(https?:|mailto:|tel:)/.test(href)) continue;
         assert.ok(!href.startsWith('/'), `relative link: ${href}`);
@@ -143,6 +143,35 @@ describe('behavior', () => {
     assert.ok(await tab.locator('#site-nav').isVisible());
     await button.click();
     assert.ok(!(await tab.locator('#site-nav').isVisible()));
+    await context.close();
+  });
+
+  test('phone menu fits on a small screen, closes on Escape, and the call button says the number', async () => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
+    const tab = await context.newPage();
+    await tab.goto(base + 'index.html');
+    const number = await tab.locator('.aha-header__call-number').boundingBox();
+    assert.ok(number.width <= 1, 'the number is hidden visually on phones');
+    assert.match(await tab.locator('.aha-header__call').textContent(), /Call 404\.732\.6500/);
+    await tab.locator('.aha-header__menu').click();
+    await tab.locator('.aha-nav__toggle').click();
+    const contact = tab.locator('#site-nav a[href="contact.html"]');
+    await contact.scrollIntoViewIfNeeded();
+    assert.ok(await contact.isVisible());
+    const box = await contact.boundingBox();
+    assert.ok(box.y + box.height <= 667, 'Contact can be reached inside the screen');
+    await tab.keyboard.press('Escape');
+    await tab.keyboard.press('Escape');
+    assert.equal(await tab.locator('.aha-header__menu').getAttribute('aria-expanded'), 'false');
+    await context.close();
+  });
+
+  test('the 404 page keeps its styles at a deep address', async () => {
+    const context = await browser.newContext();
+    const tab = await context.newPage();
+    await tab.goto(`${base}aha-website/some/old/page/`);
+    const font = await tab.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily);
+    assert.match(font, /Archivo/);
     await context.close();
   });
 

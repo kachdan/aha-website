@@ -92,12 +92,12 @@ export const scheduleButton = () =>
 /* ---------- Layout pieces ---------- */
 
 /**
- * A full-width band. tone: 'light' | 'pale' | 'tint' | 'dark'.
+ * A full-width band. tone: 'light' | 'wash' (near white) | 'blue' (light blue) | 'dark'.
  * The id lets the services tabs and in-page links jump to it.
  */
-export function section(content, { tone = 'light', id, className = '', label } = {}) {
+export function section(content, { tone = 'light', id, className = '' } = {}) {
   const classes = ['aha-section', `aha-section--${tone}`, className].filter(Boolean).join(' ');
-  const attrs = [`class="${classes}"`, id && `id="${id}"`, label && `aria-labelledby="${label}"`].filter(Boolean).join(' ');
+  const attrs = [`class="${classes}"`, id && `id="${id}"`].filter(Boolean).join(' ');
   return `<section ${attrs}><div class="aha-container">${content}</div></section>`;
 }
 
@@ -147,7 +147,7 @@ export const faq = (items) =>
 /** "Related" links at the bottom of a service page. */
 export const related = (items) =>
   section(`<p class="aha-related__title">Related</p><ul class="aha-link-list">${items.map(([label, href]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>`, {
-    tone: 'pale',
+    tone: 'wash',
     className: 'aha-related',
   });
 

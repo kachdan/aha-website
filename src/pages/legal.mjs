@@ -10,8 +10,8 @@ const descriptions = {
   accessibility: 'How we built this website for everyone, including people who use a screen reader, a keyboard or zoom, and how to reach us if something doesn\u2019t work.',
 };
 
-export const legal = () =>
-  legalPages.map(({ slug, title, lead, sections }) => ({
+/** One builder per policy page, so the build can render each one on its own. */
+export const legal = legalPages.map(({ slug, title, lead, sections }) => () => ({
     href: `${slug}.html`,
     title,
     description: descriptions[slug],
