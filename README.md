@@ -59,7 +59,7 @@ squarespace/            Built code blocks for Squarespace (see below).
 `npm run build` also writes every section as its own code block in `squarespace/blocks/<page>/`, numbered in page order, plus `squarespace/header.html` and `squarespace/footer.html`. Each block is wrapped in `<div class="aha-sqs">` and draws its icons in place, so it needs nothing but the shared stylesheet:
 
 ```html
-<link rel="stylesheet" href="https://kachdan.github.io/aha-website/assets/aha.css">
+<link rel="stylesheet" href="https://kachdan.com/aha-website/assets/aha.css">
 ```
 
 The stylesheet only styles our own markup (`.aha-page` and `.aha-sqs`), so loading it never changes Squarespace's own content. The fine tuning for Squarespace's type scale and spacing happens on the first live page.

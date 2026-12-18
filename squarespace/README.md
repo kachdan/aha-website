@@ -17,15 +17,15 @@ squarespace/
 4. **Load the stylesheet once.** Settings, Developer Tools, Code Injection, Header:
 
    ```html
-   <link rel="preload" href="https://kachdan.github.io/aha-website/assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
-   <link rel="preload" href="https://kachdan.github.io/aha-website/assets/fonts/source-sans-3-variable.woff2" as="font" type="font/woff2" crossorigin>
-   <link rel="stylesheet" href="https://kachdan.github.io/aha-website/assets/aha.css">
+   <link rel="preload" href="https://kachdan.com/aha-website/assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="https://kachdan.com/aha-website/assets/fonts/source-sans-3-variable.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="stylesheet" href="https://kachdan.com/aha-website/assets/aha.css">
    ```
 
    And in Code Injection, Footer:
 
    ```html
-   <script src="https://kachdan.github.io/aha-website/assets/site.js" defer></script>
+   <script src="https://kachdan.com/aha-website/assets/site.js" defer></script>
    ```
 
 5. **Build each new page hidden first.** Make the page in Not Linked. For each section, add a Code block and paste the matching file from `blocks/<page>/`, in number order. Stretch each block to full width.
