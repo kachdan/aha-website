@@ -677,6 +677,7 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 /* Below laptop width the photo sits behind the text, so it fades back to keep the text readable. */
 @media (max-width: 1000px) {
   .aha-home-hero__photo { width: 100%; opacity: 0.18; }
+  .aha-home-hero .aha-eyebrow { color: #ffd9cc; } /* lighter, so it reads over the photo */
 }
 
 .aha-answer-band { padding-block: 64px; background: linear-gradient(180deg, #dcecf6, #f4f9fc); }
