@@ -57,6 +57,8 @@ for (const make of pages) {
   built.push(page.href);
 
   // One Squarespace code block per section, icons drawn in place.
+  // Squarespace has its own 404 page, so that one has no blocks.
+  if (page.href === '404.html') continue;
   const name = page.href.replace('.html', '');
   const dir = new URL(`${name}/`, blocks);
   mkdirSync(dir, { recursive: true });
