@@ -42,8 +42,22 @@
         menuButton.focus();
       }
     });
-    document.addEventListener('click', (event) => {
-      if (nav.classList.contains('is-open') && !header.contains(event.target)) setMenu(false);
+    // A tap outside closes the menu, and only closes it: the tap doesn't
+    // also press whatever was underneath.
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (nav.classList.contains('is-open') && !header.contains(event.target)) {
+          event.preventDefault();
+          event.stopPropagation();
+          setMenu(false);
+        }
+      },
+      true,
+    );
+    // Widening the window to the full menu closes the phone menu.
+    window.matchMedia('(min-width: 1101px)').addEventListener('change', (event) => {
+      if (event.matches) setMenu(false);
     });
   }
 
@@ -165,7 +179,7 @@
   if (form) {
     const required = $$('[required]', form);
     const valid = (field) =>
-      field.type === 'tel' ? field.value.replace(/\D/g, '').length >= 10 : field.value.trim() !== '';
+      field.type === 'tel' ? /^1?\d{10}$/.test(field.value.replace(/\D/g, '')) : field.value.trim() !== '';
     const check = (field) => {
       const error = document.getElementById(`${field.id}-error`);
       const ok = valid(field);

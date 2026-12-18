@@ -84,7 +84,7 @@ export function button(label, href, { variant = 'primary', iconName, external = 
 }
 
 export const callButton = (variant = 'primary') =>
-  button(`Call ${business.phone.display}`, business.phone.href, { variant, iconName: 'phone' });
+  button(`Call&nbsp;${business.phone.display}`, business.phone.href, { variant, iconName: 'phone' });
 
 export const scheduleButton = () =>
   button('Schedule service', 'contact.html#request', { variant: 'secondary', iconName: 'calendar-check' });

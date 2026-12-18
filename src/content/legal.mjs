@@ -11,7 +11,7 @@ export const legalPages = [
       ["What we collect", "When you fill out our contact form, we get your name, phone number, the service you need, and what you tell us about your system. When you call, text or email us, we get what you share."],
       ["How we use it", "To call or text you back, schedule service, and follow up on work we did. We don't sell your information."],
       ["Booking, payments and financing", "We use scheduling and payment software to book visits and take payments. Financing goes through an outside company. When you apply, you share your information with them, under their own privacy policy."],
-      ["Website data", "Like most websites, ours keeps basic visit data, like the pages viewed and the type of device. We may use tools like Google Analytics, Google Ads and Microsoft Clarity to see how people find and use the site. You can block cookies in your browser settings."],
+      ["Website data", "Like most websites, ours keeps basic visit data, like the pages viewed and the type of device. We may use tools like Google Analytics and Google Ads to see how people find us. You can block cookies in your browser settings."],
       ["Your choices", "You can ask us what we have about you, and ask us to fix or delete it. Call or text 404.732.6500, or email service@alternativeheatingair.com."],
       ["Changes", "If this policy changes, we'll update the date at the top of this page."],
     ],
