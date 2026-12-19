@@ -133,7 +133,7 @@ export function requestDialog() {
     stepThree(),
     stepFour(),
     sent(),
-    `<p class="aha-request__talk">${icon('phone')}<span data-rq-talk>Rather talk? Call or text ${phone}.</span></p>`,
+    `<p class="aha-request__talk" hidden>${icon('phone')}<span data-rq-talk>Rather talk? Call or text ${phone}.</span></p>`,
     '<div class="aha-request__footer"><button class="aha-request__back" type="button" data-rq-back hidden>Back</button>',
     '<button class="aha-btn aha-btn--primary aha-glow aha-request__next" type="submit"><span data-rq-next>Next: your system</span></button></div>',
     '</form></dialog>',

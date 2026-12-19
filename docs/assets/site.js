@@ -250,6 +250,8 @@
       back.hidden = sent || step === 1;
       if (!sent) nextLabel.textContent = nextLabels[step];
       talk.innerHTML = sent ? talkDefault.replace('Rather talk?', 'Need us sooner?') : talkDefault;
+      // Step 1's yellow note already gives the number, so it isn't said twice.
+      talk.parentElement.hidden = step === 1;
       const title = $(`#rq-title-${step}`, dialog);
       dialog.setAttribute('aria-labelledby', title.id);
       dialog.scrollTop = 0;

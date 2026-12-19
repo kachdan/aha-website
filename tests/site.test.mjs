@@ -242,6 +242,7 @@ describe('behavior', () => {
     await opener.click();
     assert.ok(await tab.locator('#aha-request[open]').isVisible());
     assert.ok(await tab.evaluate(() => document.getElementById('aha-request').contains(document.activeElement)), 'focus moves in');
+    assert.ok(!(await tab.locator('.aha-request__talk').isVisible()), 'step 1 gives the number once, in the yellow note');
     const next = tab.locator('.aha-request__next');
     await next.click();
     assert.ok(await tab.locator('#rq-problem-error').isVisible(), 'step 1 says what is missing');
@@ -249,6 +250,7 @@ describe('behavior', () => {
     assert.ok(!(await tab.locator('#rq-problem-error').isVisible()), 'the error clears once fixed');
     await next.click();
     assert.match(await tab.locator('#rq-count').textContent(), /Step 2 of 4/);
+    assert.ok(await tab.locator('.aha-request__talk').isVisible(), 'later steps keep "Rather talk?"');
     await tab.locator('label:has(input[value="cooling"])').click();
     await next.click();
     await next.click();
