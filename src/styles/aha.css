@@ -1046,7 +1046,7 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
   .aha-footer__grid > :nth-child(3) { grid-column: 1 / -1; }
 }
 
-/* 15. Request service pop-up and phone action bar --------------------------
+/* 15. Request service pop-up and the phone Contact menu --------------------
    Figma exploration R1. A native <dialog>: it keeps focus inside, Escape
    closes it, and the page behind can't be reached until it closes. */
 
@@ -1216,24 +1216,76 @@ html.aha-request-open { overflow: hidden; }
   .aha-request__save { justify-self: stretch; }
 }
 
-.aha-actionbar { display: none; }
-@media (max-width: 1100px) {
-  .aha-header__request { display: none; }
-  .aha-actionbar {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 19;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 12px var(--aha-gutter) calc(12px + env(safe-area-inset-bottom));
-    background: #fffffff2;
-    border-top: 1px solid var(--aha-line-soft);
-  }
-  .aha-actionbar .aha-btn { min-height: 50px; padding: 8px 10px; font-size: 18px; text-align: center; }
-  body.aha-page { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* Phones and tablets: the orange "Contact" button opens call or text, or
+   request service (Figma R3). No bar at the bottom, so the page keeps the
+   whole screen. On a computer the header has room for both buttons. */
+.aha-contact-menu { display: none; }
+.aha-contact-menu > summary { list-style: none; gap: 6px; }
+.aha-contact-menu > summary::-webkit-details-marker { display: none; }
+.aha-contact-menu > summary .aha-icon { width: 18px; height: 18px; transition: transform 0.2s; }
+.aha-contact-menu[open] > summary .aha-icon { transform: rotate(180deg); }
+.aha-contact-menu__panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 13px);
+  right: 0;
+  display: grid;
+  gap: 8px;
+  width: min(400px, calc(100vw - 2 * var(--aha-gutter)));
+  padding: 12px;
+  border: 1px solid var(--aha-line);
+  border-radius: var(--aha-radius);
+  background: var(--aha-white);
+  box-shadow: var(--aha-shadow-pop);
 }
-@media (max-width: 360px) { .aha-actionbar .aha-btn { gap: 6px; font-size: 16px; } }
+.aha-contact-menu__item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--aha-line);
+  border-radius: 12px;
+  color: var(--aha-ink);
+  text-decoration: none;
+}
+.aha-contact-menu__item:hover { background: var(--aha-pale); }
+.aha-contact-menu__item .aha-tile .aha-icon { width: 22px; height: 22px; }
+.aha-contact-menu__item b { display: block; font-size: 19px; line-height: 1.3; }
+.aha-contact-menu__item b + span { display: block; font-size: 16px; line-height: 1.4; color: var(--aha-muted); text-wrap: pretty; }
+/* The page behind dims while it's open. A tap there closes it. */
+.aha-header__inner { z-index: 1; }
+.aha-header:has(.aha-contact-menu[open])::after {
+  content: '';
+  position: fixed;
+  inset: var(--aha-header-closed-h, 69px) 0 0;
+  background: #121f2980;
+}
+
+@media (max-width: 1100px) {
+  .aha-header__call { display: none; }
+  .aha-contact-menu { display: block; order: 1; margin-left: auto; }
+}
+@media (max-width: 600px) {
+  .aha-header__inner { gap: 8px; }
+  .aha-logo { width: 150px; height: 29px; }
+  .aha-header__menu { width: 44px; height: 44px; }
+  .aha-contact-menu > summary { gap: 4px; min-height: 44px; padding: 10px 12px 10px 14px; font-size: 17px; }
+  .aha-contact-menu__panel {
+    position: fixed;
+    top: var(--aha-header-closed-h, 69px);
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 12px var(--aha-gutter) 20px;
+    border: 0;
+    border-radius: 0 0 16px 16px;
+  }
+}
+@media (max-width: 340px) {
+  .aha-logo { width: 120px; height: 23px; }
+  .aha-contact-menu > summary { padding-inline: 10px; font-size: 16px; }
+}
 
 /* 16. Motion and print ----------------------------------------------------- */
 
@@ -1245,7 +1297,7 @@ html.aha-request-open { overflow: hidden; }
 }
 
 @media print {
-  .aha-header, .aha-tabs, .aha-home-hero__photo, .aha-skip, .aha-actionbar { display: none; }
+  .aha-header, .aha-tabs, .aha-home-hero__photo, .aha-skip, .aha-contact-menu { display: none; }
   .aha-section--dark, .aha-footer { background: none; color: #000; }
   .aha-section--dark h2 { color: #000; }
 }

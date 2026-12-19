@@ -61,6 +61,47 @@
     });
   }
 
+  /* ---------- Contact menu on phones and tablets ----------
+   * A <details> element opens and closes on its own. This adds Escape,
+   * a tap outside to close, and closing after a choice. */
+
+  const contact = $('.aha-contact-menu');
+  if (contact) {
+    const summary = $('summary', contact);
+    contact.addEventListener('toggle', () => {
+      // One menu at a time.
+      if (contact.open && nav && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+      }
+    });
+    if (menuButton) menuButton.addEventListener('click', () => { contact.open = false; });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && contact.open) {
+        contact.open = false;
+        summary.focus();
+      }
+    });
+    // A tap outside, the dimmed page included, only closes it.
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (contact.open && !contact.contains(event.target)) {
+          event.preventDefault();
+          event.stopPropagation();
+          contact.open = false;
+        }
+      },
+      true,
+    );
+    contact.addEventListener('click', (event) => {
+      if (event.target.closest('.aha-contact-menu__panel a')) contact.open = false;
+    });
+    window.matchMedia('(min-width: 1101px)').addEventListener('change', (event) => {
+      if (event.matches) contact.open = false;
+    });
+  }
+
   /* ---------- Services menu ----------
    * The arrow button opens it. On a computer it also opens on hover,
    * with a short delay so it doesn't flicker. Escape and a click
@@ -376,7 +417,9 @@
 
     /* Opening: a fresh form after a sent request, and the page's own answer picked. */
     function open(trigger) {
-      opener = trigger;
+      // From the Contact menu, focus goes back to its button, since the menu closes.
+      const menu = trigger && trigger.closest('.aha-contact-menu');
+      opener = menu ? $('summary', menu) : trigger;
       if (current === 'sent') {
         form.reset();
         $('#rq-consent', dialog).hidden = true;

@@ -107,7 +107,11 @@ describe('accessibility (axe, WCAG 2.1 AA)', () => {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const tab = await context.newPage();
       await tab.goto(base + 'index.html');
-      await tab.locator(width > 1100 ? '.aha-header__request' : '.aha-actionbar [data-aha-request]').click();
+      if (width > 1100) await tab.locator('.aha-header__request').click();
+      else {
+        await tab.locator('.aha-contact-menu summary').click();
+        await tab.locator('.aha-contact-menu [data-aha-request]').click();
+      }
       const scan = async () =>
         (await new AxeBuilder({ page: tab }).include('#aha-request').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map(
           (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -169,13 +173,12 @@ describe('behavior', () => {
     await context.close();
   });
 
-  test('phone menu fits on a small screen, closes on Escape, and the call button says the number', async () => {
+  test('phone menu fits on a small screen, closes on Escape, and the Contact menu says the number', async () => {
     const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
     const tab = await context.newPage();
     await tab.goto(base + 'index.html');
-    const number = await tab.locator('.aha-header__call-number').boundingBox();
-    assert.ok(number.width <= 1, 'the number is hidden visually on phones');
-    assert.match(await tab.locator('.aha-header__call').textContent(), /Call 404\.732\.6500/);
+    assert.ok(!(await tab.locator('.aha-header__call').isVisible()), 'phones call through the Contact menu');
+    assert.match(await tab.locator('.aha-contact-menu__panel a[href^="tel:"]').textContent(), /Call or text 404\.732\.6500/);
     await tab.locator('.aha-header__menu').click();
     await tab.locator('.aha-nav__toggle').click();
     const contact = tab.locator('#site-nav a[href="contact.html"]');
@@ -285,11 +288,30 @@ describe('behavior', () => {
     assert.deepEqual(errors, []);
   });
 
-  test('request pop-up: phones get the bottom bar, and a service page picks its system', async () => {
+  test('phones: the Contact menu offers call or request, and a service page picks its system', async () => {
     const { tab, context } = await open('ac-repair.html', 390);
-    assert.ok(await tab.locator('.aha-actionbar').isVisible());
+    const summary = tab.locator('.aha-contact-menu summary');
+    assert.ok(await summary.isVisible(), 'Contact button in the header');
+    assert.ok(!(await tab.locator('.aha-header__call').isVisible()), 'no separate call icon');
     assert.ok(!(await tab.locator('.aha-header__request').isVisible()));
-    await tab.locator('.aha-actionbar [data-aha-request]').click();
+    assert.equal(await tab.locator('.aha-actionbar').count(), 0, 'no bar at the bottom');
+    await summary.click();
+    const call = tab.locator('.aha-contact-menu__panel a').first();
+    assert.ok(await call.isVisible());
+    assert.match(await call.getAttribute('href'), /^tel:/);
+    const scan = (await new AxeBuilder({ page: tab }).include('.aha-header').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    );
+    assert.deepEqual(scan, [], 'menu open');
+    await tab.keyboard.press('Escape');
+    assert.ok(!(await call.isVisible()), 'Escape closes it');
+    assert.ok(await summary.evaluate((el) => el === document.activeElement), 'focus back on Contact');
+    await summary.click();
+    await tab.mouse.click(200, 600);
+    assert.ok(!(await call.isVisible()), 'a tap on the dimmed page closes it');
+    await summary.click();
+    await tab.locator('.aha-contact-menu [data-aha-request]').click();
+    assert.ok(!(await call.isVisible()), 'the menu closes behind the pop-up');
     const box = await tab.locator('#aha-request').boundingBox();
     assert.ok(box.width >= 389 && box.height >= 899, 'fills the screen on a phone');
     await tab.locator('label:has(input[value="leak"])').click();
@@ -297,9 +319,11 @@ describe('behavior', () => {
     assert.ok(await tab.locator('input[name="system"][value="cooling"]').isChecked(), 'AC repair starts on Cooling');
     await tab.locator('[data-rq-close]').click();
     assert.ok(!(await tab.locator('#aha-request').isVisible()));
+    assert.ok(await summary.evaluate((el) => el === document.activeElement), 'focus back on Contact after the pop-up');
     await context.close();
     const wide = await open('index.html', 1440);
-    assert.ok(!(await wide.tab.locator('.aha-actionbar').isVisible()), 'no bar on a computer');
+    assert.ok(!(await wide.tab.locator('.aha-contact-menu').isVisible()), 'computers keep both header buttons');
+    assert.ok(await wide.tab.locator('.aha-header__call').isVisible());
     await wide.context.close();
   });
 

@@ -45,7 +45,7 @@ src/
   html.mjs              Building blocks: buttons, links, sections, checklists, questions.
   sections.mjs          Sections used on several pages: map, reviews, maintenance plan.
   layout.mjs            The page shell: head, header, menu, footer, structured data.
-  request.mjs           The "Request service" pop-up and the phone action bar.
+  request.mjs           The "Request service" pop-up.
   pages/                One module per page or page type.
   content/              Words for the service pages, policies, and the map's road shapes.
   styles/aha.css        The stylesheet. Every class starts with "aha-".

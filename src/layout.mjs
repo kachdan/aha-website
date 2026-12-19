@@ -2,9 +2,9 @@
  * The page shell: head, header with the main menu, footer.
  */
 import { readFileSync } from 'node:fs';
-import { business, footerNav, links, mainNav, preview, servicesMenu } from './site.mjs';
+import { business, footerNav, links, mainNav, preview, request, servicesMenu } from './site.mjs';
 import { button, escape, icon, iconSprite, join, link } from './html.mjs';
-import { actionBar, requestDialog } from './request.mjs';
+import { requestDialog } from './request.mjs';
 
 /** The logo as a symbol. Its two colors follow CSS, so the footer can show it in white. */
 const logoSvg = readFileSync(new URL('./assets/img/logo.svg', import.meta.url), 'utf8');
@@ -37,6 +37,22 @@ function servicesDropdown(currentHref) {
   return `<div class="aha-menu" id="services-menu"><div class="aha-menu__groups">${groups}</div><p class="aha-menu__footer"><a href="services.html">See all services${icon('arrow-right')}</a></p></div>`;
 }
 
+/**
+ * Phones and tablets: one orange "Contact" button opens two choices,
+ * call or text, or request service (Figma R3, December 19, 2026).
+ * A <details> element, so it opens and closes without the script too.
+ */
+const contactMenu = () =>
+  join(
+    '<details class="aha-contact-menu">',
+    `<summary class="aha-btn aha-btn--primary aha-btn--small aha-glow">Contact${icon('chevron-down')}</summary>`,
+    '<div class="aha-contact-menu__panel">',
+    `<a class="aha-contact-menu__item" href="${business.phone.href}"><span class="aha-tile aha-tile--soft">${icon('phone')}</span><span><b>Call or text ${business.phone.display}</b><span>${business.hours.short}</span></span></a>`,
+    `<a class="aha-contact-menu__item" href="contact.html#request" data-aha-request><span class="aha-tile aha-tile--soft">${icon('file-text')}</span><span><b>Request service</b><span>4 quick questions. We call or text you ${request.promise}.</span></span></a>`,
+    '</div>',
+    '</details>',
+  );
+
 export function siteHeader({ section, href }) {
   const items = mainNav
     .map(({ label, href: to }) => {
@@ -52,6 +68,7 @@ export function siteHeader({ section, href }) {
     `<nav class="aha-nav" id="site-nav" aria-label="Main"><ul>${items}</ul></nav>`,
     '<a class="aha-btn aha-btn--secondary aha-btn--small aha-glow aha-header__request" href="contact.html#request" data-aha-request><span>Request service</span></a>',
     `<a class="aha-btn aha-btn--primary aha-btn--small aha-glow aha-header__call" href="${business.phone.href}">${icon('phone')}<span class="aha-sr-only">Call </span><span class="aha-header__call-number">${business.phone.display}</span></a>`,
+    contactMenu(),
     '</div></header>',
   );
 }
@@ -145,7 +162,7 @@ export function renderPage({ title, description, section, href, body, bodyClass 
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
   const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
-  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + actionBar() + requestDialog();
+  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + requestDialog();
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',

@@ -8,7 +8,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { inlineIcons, resetIcons } from './html.mjs';
 import { renderPage, siteFooter, siteHeader } from './layout.mjs';
-import { actionBar, requestDialog } from './request.mjs';
+import { requestDialog } from './request.mjs';
 import { business } from './site.mjs';
 import { servicePages } from './content/service-pages.mjs';
 import { home } from './pages/home.mjs';
@@ -77,12 +77,12 @@ for (const make of pages) {
 resetIcons();
 writeFileSync(new URL('../header.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteHeader({ section: null, href: null }))}\n</div>\n`);
 writeFileSync(new URL('../footer.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteFooter())}\n</div>\n`);
-// The "Request service" pop-up and the phone action bar, once per page, after the footer.
+// The "Request service" pop-up, once per page, after the footer.
 // On Squarespace the contact card is the one the live site already serves.
 resetIcons();
 writeFileSync(
   new URL('../request.html', blocks),
-  `<div class="aha-sqs">\n${inlineIcons(actionBar() + requestDialog()).replace('href="assets/alternative-heating-air.vcf"', 'href="/s/Alternative-Heating-Air.vcf"')}\n</div>\n`,
+  `<div class="aha-sqs">\n${inlineIcons(requestDialog()).replace('href="assets/alternative-heating-air.vcf"', 'href="/s/Alternative-Heating-Air.vcf"')}\n</div>\n`,
 );
 
 // Assets

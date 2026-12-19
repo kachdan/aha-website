@@ -1,5 +1,5 @@
 /**
- * The "Request service" pop-up and the phone action bar (Figma exploration R1).
+ * The "Request service" pop-up (Figma exploration R1).
  *
  * Any link with data-aha-request opens the pop-up. Without the script,
  * those links still go to the contact form, so nothing is lost.
@@ -139,12 +139,3 @@ export function requestDialog() {
     '</form></dialog>',
   );
 }
-
-/** Phones and tablets: call and request stay one tap away at the bottom of the screen. */
-export const actionBar = () =>
-  join(
-    '<div class="aha-actionbar">',
-    `<a class="aha-btn aha-btn--primary aha-glow" href="${business.phone.href}">${icon('phone')}<span>Call or text</span></a>`,
-    '<a class="aha-btn aha-btn--secondary aha-glow" href="contact.html#request" data-aha-request><span>Request service</span></a>',
-    '</div>',
-  );
