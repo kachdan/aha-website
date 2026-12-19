@@ -1,8 +1,16 @@
 /**
  * Privacy Policy, Terms of Use, Accessibility, and the 404 page.
  */
-import { escape, hero, join, section } from '../html.mjs';
-import { legalPages } from '../content/legal.mjs';
+import { escape, hero, join, link, section } from '../html.mjs';
+import { legalPages, legalUpdated } from '../content/legal.mjs';
+import { business } from '../site.mjs';
+
+/** Plain text to HTML: [label](address) links, and the phone and email tap to call or write. */
+const prose = (text) =>
+  escape(text)
+    .replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, (_, label, href) => link(label, href, { external: true }))
+    .replace(business.phone.display, `<a href="${business.phone.href}">${business.phone.display}</a>`)
+    .replace(business.email, `<a href="mailto:${business.email}">${business.email}</a>`);
 
 const descriptions = {
   'privacy-policy': 'What Alternative Heating & Air collects when you call, text, email or use this website, how we use it, and how to ask us to change or delete it.',
@@ -17,10 +25,10 @@ export const legal = legalPages.map(({ slug, title, lead, sections }) => () => (
     description: descriptions[slug],
     section: null,
     body: join(
-      hero({ eyebrow: 'Policies', title, lead: 'Last updated: launch day' }),
+      hero({ eyebrow: 'Policies', title, lead: `Last updated: ${legalUpdated}` }),
       section(
-        `<div class="aha-prose"><p class="aha-prose__lead">${escape(lead)}</p>${sections
-          .map(([heading, text]) => `<h2>${escape(heading)}</h2><p>${escape(text)}</p>`)
+        `<div class="aha-prose"><p class="aha-prose__lead">${prose(lead)}</p>${sections
+          .map(([heading, text]) => `<h2>${escape(heading)}</h2><p>${prose(text)}</p>`)
           .join('')}</div>`,
       ),
     ),
