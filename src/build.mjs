@@ -8,6 +8,8 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { inlineIcons, resetIcons } from './html.mjs';
 import { renderPage, siteFooter, siteHeader } from './layout.mjs';
+import { actionBar, requestDialog } from './request.mjs';
+import { business } from './site.mjs';
 import { servicePages } from './content/service-pages.mjs';
 import { home } from './pages/home.mjs';
 import { services } from './pages/services.mjs';
@@ -75,6 +77,13 @@ for (const make of pages) {
 resetIcons();
 writeFileSync(new URL('../header.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteHeader({ section: null, href: null }))}\n</div>\n`);
 writeFileSync(new URL('../footer.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteFooter())}\n</div>\n`);
+// The "Request service" pop-up and the phone action bar, once per page, after the footer.
+// On Squarespace the contact card is the one the live site already serves.
+resetIcons();
+writeFileSync(
+  new URL('../request.html', blocks),
+  `<div class="aha-sqs">\n${inlineIcons(actionBar() + requestDialog()).replace('href="assets/alternative-heating-air.vcf"', 'href="/s/Alternative-Heating-Air.vcf"')}\n</div>\n`,
+);
 
 // Assets
 cpSync(src('./assets/fonts'), new URL('assets/fonts', out), { recursive: true });
@@ -86,6 +95,25 @@ cpSync(src('./scripts/site.js'), new URL('assets/site.js', out));
 const logo = readFileSync(src('./assets/img/logo.svg'), 'utf8');
 const mark = [...logo.matchAll(/<path[^>]*\/>/g)].slice(0, 2).map((m) => m[0]).join('');
 writeFileSync(new URL('assets/img/favicon.svg', out), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 90 85">${mark}</svg>\n`);
+
+// "Save our number" on the request pop-up: a contact card built from the business facts.
+const { address, phone, email } = business;
+writeFileSync(
+  new URL('assets/alternative-heating-air.vcf', out),
+  [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:;${business.name};;;`,
+    `FN:${business.name}`,
+    `ORG:${business.legalName}`,
+    `TEL;TYPE=WORK,VOICE:+1${phone.href.replace(/\D/g, '')}`,
+    `EMAIL;TYPE=WORK:${email}`,
+    `ADR;TYPE=WORK:;;${address.street};${address.city};${address.region};${address.postalCode};USA`,
+    'URL:https://alternativeheatingair.com',
+    'END:VCARD',
+    '',
+  ].join('\r\n'),
+);
 
 // The preview stays out of search engines. The real site lives on Squarespace.
 writeFileSync(new URL('robots.txt', out), 'User-agent: *\nDisallow: /\n');

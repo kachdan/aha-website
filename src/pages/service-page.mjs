@@ -2,7 +2,7 @@
  * One layout for every service page: hero, signs, checks, what happens
  * when you call, questions, related links and the call band.
  */
-import { callButton, callout, checklist, ctaBand, faq, featureCards, hero, join, related, scheduleButton, section, steps } from '../html.mjs';
+import { callButton, callout, checklist, ctaBand, faq, featureCards, hero, join, related, requestButton, section, steps } from '../html.mjs';
 
 export function servicePage(page) {
   const body = join(
@@ -10,7 +10,7 @@ export function servicePage(page) {
       crumb: { label: 'Services', href: 'services.html', current: page.name },
       title: page.title,
       lead: page.lead,
-      actions: callButton() + scheduleButton(),
+      actions: callButton() + requestButton(),
     }),
     section(`<h2>${page.signsTitle}</h2>${featureCards(page.signs)}`, { tone: 'wash' }),
     section(`<div class="aha-split aha-split--center"><div><h2>${page.checksTitle}</h2>${checklist(page.checks)}</div>${callout(page.callout)}</div>`),

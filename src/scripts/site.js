@@ -200,4 +200,213 @@
       status.textContent = form.dataset.previewNote;
     });
   }
+  /* ---------- Request service pop-up ----------
+   * Any link with data-aha-request opens it. Four steps, then "request
+   * sent". Answers are kept if it's closed and opened again. The preview
+   * has no endpoint, so it sends nothing and says so. */
+
+  const dialog = $('#aha-request');
+  if (dialog && typeof dialog.showModal === 'function') setUpRequest();
+
+  function setUpRequest() {
+    const form = $('form', dialog);
+    const steps = $$('.aha-request__step', dialog);
+    const count = $('#rq-count', dialog);
+    const bar = $('.aha-request__bar span', dialog);
+    const back = $('[data-rq-back]', dialog);
+    const footer = $('.aha-request__footer', dialog);
+    const nextLabel = $('[data-rq-next]', dialog);
+    const talk = $('[data-rq-talk]', dialog);
+    const talkDefault = talk.innerHTML;
+    const zips = JSON.parse(dialog.dataset.zips || '{}');
+    const defaults = JSON.parse(dialog.dataset.defaults || '{}');
+    const nextLabels = { 1: 'Next: your system', 2: 'Next: your home', 3: 'Next: how to reach you', 4: 'Request service' };
+    let current = 1;
+    let opener = null;
+
+    const field = (name) => form.elements[name];
+    const value = (name) => {
+      const el = field(name);
+      return el ? (el.value || '').trim() : '';
+    };
+    const labelOf = (name) => {
+      const checked = $(`input[name="${name}"]:checked`, form);
+      return checked ? checked.closest('label').textContent.trim() : '';
+    };
+    const track = (event, params) => {
+      if (typeof window.gtag === 'function') window.gtag('event', event, params);
+    };
+
+    function show(step) {
+      current = step;
+      steps.forEach((el) => {
+        el.hidden = el.dataset.step !== String(step);
+      });
+      const sent = step === 'sent';
+      count.textContent = sent ? 'Request sent' : `Step ${step} of 4`;
+      bar.parentElement.hidden = sent;
+      bar.style.setProperty('--aha-progress', `${(step / 4) * 100}%`);
+      footer.hidden = sent;
+      back.hidden = sent || step === 1;
+      if (!sent) nextLabel.textContent = nextLabels[step];
+      talk.innerHTML = sent ? talkDefault.replace('Rather talk?', 'Need us sooner?') : talkDefault;
+      const title = $(`#rq-title-${step}`, dialog);
+      dialog.setAttribute('aria-labelledby', title.id);
+      dialog.scrollTop = 0;
+      title.focus();
+      track('request_step', { step: String(step) });
+    }
+
+    /* Errors sit next to what's missing. */
+    function mark(el, errorId, ok) {
+      el.setAttribute('aria-invalid', String(!ok));
+      const error = document.getElementById(errorId);
+      if (error) error.hidden = ok;
+      return ok;
+    }
+    const pickedOrMark = (name, errorId) => {
+      const group = $(`input[name="${name}"]`, form).closest('fieldset');
+      return mark(group, errorId, !!$(`input[name="${name}"]:checked`, form));
+    };
+    const checks = {
+      1: () => pickedOrMark('problem', 'rq-problem-error'),
+      2: () => pickedOrMark('system', 'rq-system-error'),
+      3: () => mark(field('zip'), 'rq-zip-error', /^\d{5}$/.test(value('zip'))),
+      4: () => [
+        mark(field('name'), 'rq-name-error', value('name') !== ''),
+        mark(field('phone'), 'rq-phone-error', /^1?\d{10}$/.test(value('phone').replace(/\D/g, ''))),
+        mark(field('email'), 'rq-email-error', value('email') === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))),
+      ],
+    };
+    function valid(step) {
+      const result = [].concat(checks[step]());
+      if (result.every(Boolean)) return true;
+      const first = $('[aria-invalid="true"]', $(`[data-step="${step}"]`, dialog));
+      const target = first && first.matches('fieldset') ? $('input', first) : first;
+      if (target) target.focus();
+      return false;
+    }
+
+    /* Clear an error as soon as it's fixed. */
+    form.addEventListener('change', (event) => {
+      const group = event.target.closest('fieldset[aria-invalid="true"]');
+      if (group && event.target.checked) mark(group, group.getAttribute('aria-describedby'), true);
+      if (event.target.name === 'method') $('#rq-consent', dialog).hidden = event.target.value !== 'text';
+    });
+
+    /* The ZIP says "Good news" for the service area. Others are never turned away. */
+    const zipNote = $('#rq-zip-note', dialog);
+    field('zip').addEventListener('input', (event) => {
+      const zip = event.target.value.replace(/\D/g, '').slice(0, 5);
+      event.target.value = zip;
+      if (zip.length < 5) {
+        zipNote.textContent = '';
+        zipNote.classList.remove('is-good');
+        return;
+      }
+      mark(event.target, 'rq-zip-error', true);
+      zipNote.textContent = zips[zip]
+        ? `Good news, ${zips[zip]} is in our area.`
+        : 'Thanks. We\u2019ll confirm we cover that ZIP when we reach out.';
+      zipNote.classList.toggle('is-good', !!zips[zip]);
+    });
+
+    function isOpenNow() {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      const day = parts.find((p) => p.type === 'weekday').value;
+      const hour = Number(parts.find((p) => p.type === 'hour').value);
+      if (day === 'Sun') return false;
+      if (day === 'Sat') return hour >= 10 && hour < 14;
+      return hour >= 8 && hour < 17;
+    }
+
+    async function send() {
+      const data = {
+        problem: labelOf('problem'),
+        system: labelOf('system'),
+        running: labelOf('running'),
+        zip: value('zip'),
+        when: labelOf('when'),
+        time: labelOf('time'),
+        name: value('name'),
+        phone: value('phone'),
+        email: value('email'),
+        method: labelOf('method') || 'Call me',
+        notes: value('notes'),
+        page: location.pathname,
+      };
+      const endpoint = dialog.dataset.endpoint;
+      if (endpoint) {
+        // Plain text keeps it a simple request a Google script can take.
+        await fetch(endpoint, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) });
+      }
+      $('[data-rq-name]', dialog).textContent = data.name ? `, ${data.name}` : '';
+      $('[data-rq-when]', dialog).textContent = isOpenNow() ? dialog.dataset.promise : 'as soon as we open';
+      const recap = $('[data-rq-recap]', dialog);
+      recap.replaceChildren(
+        ...[
+          [data.problem, data.system, data.running].filter(Boolean).join(', '),
+          [`ZIP ${data.zip}`, data.when, data.time].filter(Boolean).join(', '),
+          `${data.method} at ${data.phone}`,
+        ].map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+      );
+      $('[data-rq-preview]', dialog).hidden = !!endpoint;
+      track('generate_lead', { form: 'request service' });
+      show('sent');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (current === 'sent' || !valid(current)) return;
+      if (current < 4) return show(current + 1);
+      const button = $('.aha-request__next', dialog);
+      button.disabled = true;
+      try {
+        await send();
+      } catch {
+        nextLabel.textContent = 'Try again';
+        talk.innerHTML = `That didn\u2019t go through. ${talkDefault.replace('Rather talk? ', '')}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    back.addEventListener('click', () => current > 1 && show(current - 1));
+
+    /* Opening: a fresh form after a sent request, and the page's own answer picked. */
+    function open(trigger) {
+      opener = trigger;
+      if (current === 'sent') {
+        form.reset();
+        $('#rq-consent', dialog).hidden = true;
+        zipNote.textContent = '';
+        current = 1;
+      }
+      const page = (location.pathname.split('/').pop() || 'index').replace('.html', '');
+      const preset = Object.assign({}, defaults[page]);
+      const picked = $('.aha-picker__option[aria-pressed="true"]');
+      if (picked && trigger && trigger.closest('.aha-answer-band')) preset.problem = picked.dataset.answer;
+      for (const [name, id] of Object.entries(preset)) {
+        const input = $(`input[name="${name}"][value="${id}"]`, form);
+        if (input && !$(`input[name="${name}"]:checked`, form)) input.checked = true;
+      }
+      document.documentElement.classList.add('aha-request-open');
+      dialog.showModal();
+      show(current);
+    }
+    dialog.addEventListener('close', () => {
+      document.documentElement.classList.remove('aha-request-open');
+      if (opener && opener.isConnected) opener.focus();
+    });
+    $('[data-rq-close]', dialog).addEventListener('click', () => dialog.close());
+    // A click on the dimmed page around it closes it too.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-aha-request]');
+      if (!trigger) return;
+      event.preventDefault();
+      open(trigger);
+    });
+  }
 })();

@@ -45,14 +45,26 @@ src/
   html.mjs              Building blocks: buttons, links, sections, checklists, questions.
   sections.mjs          Sections used on several pages: map, reviews, maintenance plan.
   layout.mjs            The page shell: head, header, menu, footer, structured data.
+  request.mjs           The "Request service" pop-up and the phone action bar.
   pages/                One module per page or page type.
   content/              Words for the service pages, policies, and the map's road shapes.
   styles/aha.css        The stylesheet. Every class starts with "aha-".
-  scripts/site.js       Menu, services menu, tabs, symptom picker, glow, form check.
+  scripts/site.js       Menu, services menu, tabs, symptom picker, glow, form check, request pop-up.
   assets/               Fonts, the hero photo and the logo.
 tests/                  Automated checks, run with npm test.
 squarespace/            Built code blocks for Squarespace (see below).
 ```
+
+## Request service pop-up
+
+Figma exploration R1. A "Request service" button sits next to the call button in the header (wide screens) and in a bar pinned to the bottom of the screen (phones and tablets). Every "Request service" button on the site opens the same pop-up, in four short steps: what's going on, which system, ZIP and timing, then name and phone. It ends on a "request sent" screen that says what happens next.
+
+- It's a request, not a booking. Nobody picks a time slot, so the words never say "Book" or "Schedule".
+- The callback promise lives in `site.mjs` (`request.promise`, now "within an hour"). After hours the last screen says "as soon as we open".
+- Service pages start on their own system (AC repair starts on Cooling), and the home page passes the problem picked in the hero.
+- ZIP codes of the service area cities say "Good news". Any other ZIP is never turned away.
+- **The preview sends nothing** and says so on the last screen. To send for real, set `request.endpoint` in `site.mjs` to the Google script address (same approach as REVI's Book a Call). The script then emails the office and the customer and logs the request.
+- Without the script, every "Request service" link still goes to the contact form.
 
 ## Squarespace
 

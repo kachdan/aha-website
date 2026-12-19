@@ -63,12 +63,13 @@ const newTabNote = () => `${icon('external-link', 'aha-icon--ext')}<span class="
  * A link. Outside links open in a new tab and say so, for everyone:
  * an icon you can see and words a screen reader reads.
  */
-export function link(label, href, { className = '', external = false, current = false } = {}) {
+export function link(label, href, { className = '', external = false, current = false, extra = '' } = {}) {
   const attrs = [
     className && `class="${className}"`,
     `href="${href}"`,
     external && 'target="_blank" rel="noopener"',
     current && 'aria-current="page"',
+    extra,
   ].filter(Boolean).join(' ');
   return `<a ${attrs}>${label}${external ? newTabNote() : ''}</a>`;
 }
@@ -77,17 +78,21 @@ export function link(label, href, { className = '', external = false, current = 
  * A button-styled link. One primary (orange) button per section.
  * variant: 'primary' | 'secondary'.
  */
-export function button(label, href, { variant = 'primary', iconName, external = false, size } = {}) {
+export function button(label, href, { variant = 'primary', iconName, external = false, size, extra } = {}) {
   const classes = ['aha-btn', `aha-btn--${variant}`, size && `aha-btn--${size}`, 'aha-glow'].filter(Boolean).join(' ');
   const inner = join(iconName && icon(iconName), `<span>${label}</span>`);
-  return link(inner, href, { className: classes, external });
+  return link(inner, href, { className: classes, external, extra });
 }
 
 export const callButton = (variant = 'primary') =>
   button(`Call&nbsp;${business.phone.display}`, business.phone.href, { variant, iconName: 'phone' });
 
-export const scheduleButton = () =>
-  button('Schedule service', 'contact.html#request', { variant: 'secondary', iconName: 'calendar-check' });
+/**
+ * Opens the "Request service" pop-up. Without the script it goes to the
+ * contact form. It's a request, not a booking, so it never says "Book" or "Schedule".
+ */
+export const requestButton = () =>
+  button('Request service', 'contact.html#request', { variant: 'secondary', extra: 'data-aha-request' });
 
 /* ---------- Layout pieces ---------- */
 
@@ -154,6 +159,6 @@ export const related = (items) =>
 /** The call band that closes most pages. */
 export const ctaBand = () =>
   section(
-    `<div class="aha-cta"><div><h2>Not cooling? Not heating? Let&rsquo;s fix it.</h2><p>Call or text and talk to a real person. ${business.hours.short}.</p></div><div class="aha-actions">${callButton()}${scheduleButton()}</div></div>`,
+    `<div class="aha-cta"><div><h2>Not cooling? Not heating? Let&rsquo;s fix it.</h2><p>Call or text and talk to a real person. ${business.hours.short}.</p></div><div class="aha-actions">${callButton()}${requestButton()}</div></div>`,
     { tone: 'dark', className: 'aha-cta-band' },
   );

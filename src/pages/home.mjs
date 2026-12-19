@@ -3,7 +3,7 @@
  * then services, reviews, the maintenance plan and the service area.
  */
 import { business } from '../site.mjs';
-import { button, callButton, checklist, eyebrow, icon, join, section } from '../html.mjs';
+import { button, callButton, checklist, eyebrow, icon, join, requestButton, section } from '../html.mjs';
 import { planBand, reviewWall } from '../sections.mjs';
 
 /**
@@ -113,7 +113,7 @@ export function home() {
     '</div></section>',
     // The answer
     section(
-      `<div class="aha-answer aha-card"><div id="answer" aria-live="polite">${answers()}</div><div class="aha-answer__actions"><p>Still not right? Call or text us. We&rsquo;ll find a time that works.</p>${callButton()}${button('Schedule service', 'contact.html#request', { variant: 'secondary' })}</div></div>`,
+      `<div class="aha-answer aha-card"><div id="answer" aria-live="polite">${answers()}</div><div class="aha-answer__actions"><p>Still not right? Call or text us. We&rsquo;ll find a time that works.</p>${callButton()}${requestButton()}</div></div>`,
       { tone: 'blue', className: 'aha-answer-band', id: 'answer-band' },
     ),
     // Services

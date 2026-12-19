@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { business, footerNav, links, mainNav, preview, servicesMenu } from './site.mjs';
 import { button, escape, icon, iconSprite, join, link } from './html.mjs';
+import { actionBar, requestDialog } from './request.mjs';
 
 /** The logo as a symbol. Its two colors follow CSS, so the footer can show it in white. */
 const logoSvg = readFileSync(new URL('./assets/img/logo.svg', import.meta.url), 'utf8');
@@ -49,6 +50,7 @@ export function siteHeader({ section, href }) {
     `<a class="aha-header__home" href="index.html">${logo('aha-logo', true)}</a>`,
     `<button class="aha-header__menu" type="button" aria-expanded="false" aria-controls="site-nav">${icon('menu', 'aha-header__menu-open')}${icon('x', 'aha-header__menu-close')}<span class="aha-sr-only">Menu</span></button>`,
     `<nav class="aha-nav" id="site-nav" aria-label="Main"><ul>${items}</ul></nav>`,
+    '<a class="aha-btn aha-btn--secondary aha-btn--small aha-glow aha-header__request" href="contact.html#request" data-aha-request><span>Request service</span></a>',
     `<a class="aha-btn aha-btn--primary aha-btn--small aha-glow aha-header__call" href="${business.phone.href}">${icon('phone')}<span class="aha-sr-only">Call </span><span class="aha-header__call-number">${business.phone.display}</span></a>`,
     '</div></header>',
   );
@@ -143,7 +145,7 @@ export function renderPage({ title, description, section, href, body, bodyClass 
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
   const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
-  const shell = siteHeader({ section, href }) + main + siteFooter({ href });
+  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + actionBar() + requestDialog();
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',

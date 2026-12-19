@@ -40,6 +40,59 @@ export const business = {
   rating: { score: '5.0', source: 'Google' },
 };
 
+/**
+ * The "Request service" pop-up (Figma exploration R1).
+ * A request, not a booking: nobody picks a time slot, so the pop-up
+ * promises a call or text back and says so plainly.
+ */
+export const request = {
+  /** Where requests go. Empty on the preview, so nothing is sent. */
+  endpoint: '',
+  /** What we promise during business hours (Dan, December 19, 2026). */
+  promise: 'within an hour',
+  /** Same problems as the home page picker, plus a way out. */
+  problems: [
+    { id: 'stopped', icon: 'thermometer', label: 'Stopped working' },
+    { id: 'uneven', icon: 'house', label: 'Uneven rooms' },
+    { id: 'noise', icon: 'triangle-alert', label: 'Strange noise' },
+    { id: 'leak', icon: 'droplets', label: 'Leaking water' },
+    { id: 'bill', icon: 'credit-card', label: 'High power bill' },
+    { id: 'tuneup', icon: 'calendar-check', label: 'Tune-up time' },
+    { id: 'other', icon: 'wrench', label: 'Something else' },
+  ],
+  systems: [
+    { id: 'heating', icon: 'flame', label: 'Heating' },
+    { id: 'cooling', icon: 'snowflake', label: 'Cooling' },
+    { id: 'ductless', icon: 'air-vent', label: 'Ductless mini split' },
+    { id: 'unsure', icon: 'info', label: 'Not sure' },
+  ],
+  running: ['Yes, but not working right', 'No, it won&rsquo;t turn on', 'Not sure'],
+  when: ['As soon as possible', 'This week', 'I&rsquo;m flexible'],
+  timeOfDay: ['Morning', 'Afternoon', 'Saturday'],
+  /**
+   * ZIP codes of the service area cities, so the pop-up can say "Good news".
+   * A ZIP that isn't listed is never turned away: we just confirm it when we call.
+   */
+  areaZips: {
+    30028: 'Cumming', 30040: 'Cumming', 30041: 'Cumming',
+    30024: 'Suwanee',
+    30022: 'Johns Creek', 30097: 'Johns Creek',
+    30004: 'Alpharetta', 30005: 'Alpharetta', 30009: 'Alpharetta',
+    30096: 'Duluth',
+    30518: 'Sugar Hill',
+    30519: 'Buford',
+    30043: 'Lawrenceville', 30044: 'Lawrenceville', 30045: 'Lawrenceville', 30046: 'Lawrenceville',
+  },
+  /** Which answer comes in already picked, by page. */
+  pageDefaults: {
+    'furnace-repair': { system: 'heating' },
+    'heat-pump-repair': { system: 'heating' },
+    'ac-repair': { system: 'cooling' },
+    'ductless-mini-splits': { system: 'ductless' },
+    'maintenance-plan': { problem: 'tuneup' },
+  },
+};
+
 /** Outside links. Each one opens in a new tab and gets the external-link icon. */
 export const links = {
   googleReviews: 'https://www.google.com/search?q=Alternative+Heating+%26+Air+Cumming+GA+reviews',

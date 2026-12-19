@@ -101,6 +101,29 @@ describe('accessibility (axe, WCAG 2.1 AA)', () => {
       });
     }
   }
+
+  for (const width of [1440, 390]) {
+    test(`request pop-up, first and last step, at ${width}px`, async () => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const tab = await context.newPage();
+      await tab.goto(base + 'index.html');
+      await tab.locator(width > 1100 ? '.aha-header__request' : '.aha-actionbar [data-aha-request]').click();
+      const scan = async () =>
+        (await new AxeBuilder({ page: tab }).include('#aha-request').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        );
+      assert.deepEqual(await scan(), [], 'step 1');
+      await tab.locator('label:has(input[value="noise"])').click();
+      await tab.locator('.aha-request__next').click();
+      await tab.locator('label:has(input[value="unsure"])').click();
+      await tab.locator('.aha-request__next').click();
+      await tab.fill('#rq-zip', '30024');
+      await tab.locator('.aha-request__next').click();
+      await tab.locator('label:has(input[value="text"])').click();
+      assert.deepEqual(await scan(), [], 'step 4');
+      await context.close();
+    });
+  }
 });
 
 describe('behavior', () => {
@@ -211,6 +234,71 @@ describe('behavior', () => {
     await tab.locator('#request button[type="submit"]').click();
     assert.match(await tab.locator('#request-status').textContent(), /preview/i);
     await context.close();
+  });
+
+  test('request pop-up: opens from the header, checks each step, and ends on request sent', async () => {
+    const { tab, context, errors } = await open('index.html');
+    const opener = tab.locator('.aha-header__request');
+    await opener.click();
+    assert.ok(await tab.locator('#aha-request[open]').isVisible());
+    assert.ok(await tab.evaluate(() => document.getElementById('aha-request').contains(document.activeElement)), 'focus moves in');
+    const next = tab.locator('.aha-request__next');
+    await next.click();
+    assert.ok(await tab.locator('#rq-problem-error').isVisible(), 'step 1 says what is missing');
+    await tab.locator('label:has(input[value="stopped"])').click();
+    assert.ok(!(await tab.locator('#rq-problem-error').isVisible()), 'the error clears once fixed');
+    await next.click();
+    assert.match(await tab.locator('#rq-count').textContent(), /Step 2 of 4/);
+    await tab.locator('label:has(input[value="cooling"])').click();
+    await next.click();
+    await next.click();
+    assert.ok(await tab.locator('#rq-zip-error').isVisible(), 'ZIP is required');
+    await tab.fill('#rq-zip', '30041');
+    assert.match(await tab.locator('#rq-zip-note').textContent(), /Cumming is in our area/);
+    await tab.fill('#rq-zip', '30099');
+    assert.match(await tab.locator('#rq-zip-note').textContent(), /confirm we cover/, 'other ZIPs are never turned away');
+    await next.click();
+    await next.click();
+    assert.ok(await tab.locator('#rq-name-error').isVisible());
+    assert.ok(await tab.locator('#rq-name').evaluate((el) => el === document.activeElement), 'focus goes to the first problem');
+    await tab.fill('#rq-name', 'Maria');
+    await tab.fill('#rq-phone', '404 555 0123');
+    assert.ok(!(await tab.locator('#rq-consent').isVisible()), 'no texting consent unless text is picked');
+    await tab.locator('label:has(input[value="text"])').click();
+    assert.ok(await tab.locator('#rq-consent').isVisible());
+    await tab.locator('.aha-request__back').click();
+    assert.match(await tab.locator('#rq-count').textContent(), /Step 3 of 4/, 'Back goes one step back');
+    await next.click();
+    assert.equal(await tab.inputValue('#rq-name'), 'Maria', 'answers are kept');
+    await next.click();
+    assert.match(await tab.locator('#rq-title-sent').textContent(), /Thanks, Maria\. Your request is in\./);
+    assert.ok(await tab.locator('[data-rq-preview]').isVisible(), 'the preview says it sent nothing');
+    assert.match(await tab.locator('[data-rq-recap]').textContent(), /Text me at 404 555 0123/);
+    await tab.keyboard.press('Escape');
+    assert.ok(!(await tab.locator('#aha-request').isVisible()));
+    assert.ok(await opener.evaluate((el) => el === document.activeElement), 'focus returns to the button');
+    await opener.click();
+    assert.match(await tab.locator('#rq-count').textContent(), /Step 1 of 4/, 'a sent request starts fresh');
+    await context.close();
+    assert.deepEqual(errors, []);
+  });
+
+  test('request pop-up: phones get the bottom bar, and a service page picks its system', async () => {
+    const { tab, context } = await open('ac-repair.html', 390);
+    assert.ok(await tab.locator('.aha-actionbar').isVisible());
+    assert.ok(!(await tab.locator('.aha-header__request').isVisible()));
+    await tab.locator('.aha-actionbar [data-aha-request]').click();
+    const box = await tab.locator('#aha-request').boundingBox();
+    assert.ok(box.width >= 389 && box.height >= 899, 'fills the screen on a phone');
+    await tab.locator('label:has(input[value="leak"])').click();
+    await tab.locator('.aha-request__next').click();
+    assert.ok(await tab.locator('input[name="system"][value="cooling"]').isChecked(), 'AC repair starts on Cooling');
+    await tab.locator('[data-rq-close]').click();
+    assert.ok(!(await tab.locator('#aha-request').isVisible()));
+    await context.close();
+    const wide = await open('index.html', 1440);
+    assert.ok(!(await wide.tab.locator('.aha-actionbar').isVisible()), 'no bar on a computer');
+    await wide.context.close();
   });
 
   test('no page scrolls sideways', async () => {
