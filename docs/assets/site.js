@@ -212,44 +212,18 @@
     });
   });
 
-  /* ---------- Contact form ----------
-   * Checks the two required fields and says what's missing, next to
-   * the field. The preview doesn't send anything. */
-
-  const form = $('#request');
-  if (form) {
-    const required = $$('[required]', form);
-    const valid = (field) =>
-      field.type === 'tel' ? /^1?\d{10}$/.test(field.value.replace(/\D/g, '')) : field.value.trim() !== '';
-    const check = (field) => {
-      const error = document.getElementById(`${field.id}-error`);
-      const ok = valid(field);
-      field.setAttribute('aria-invalid', String(!ok));
-      if (error) error.hidden = ok;
-      return ok;
-    };
-    required.forEach((field) => field.addEventListener('blur', () => field.value && check(field)));
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const bad = required.filter((field) => !check(field));
-      const status = $('#request-status');
-      if (bad.length) {
-        bad[0].focus();
-        status.textContent = 'Please check the fields marked required.';
-        return;
-      }
-      status.textContent = form.dataset.previewNote;
-    });
-  }
   /* ---------- Request service pop-up ----------
    * Any link with data-aha-request opens it. Four steps, then "request
    * sent". Answers are kept if it's closed and opened again. The preview
-   * has no endpoint, so it sends nothing and says so. */
+   * has no endpoint, so it sends nothing and says so. On the Contact page
+   * the same steps sit right on the page, and those links scroll to them. */
 
-  const dialog = $('#aha-request');
-  if (dialog && typeof dialog.showModal === 'function') setUpRequest();
+  const root = $('.aha-request');
+  const inline = !!root && root.tagName !== 'DIALOG';
+  if (root && (inline || typeof root.showModal === 'function')) setUpRequest();
 
   function setUpRequest() {
+    const dialog = root;
     const form = $('form', dialog);
     const steps = $$('.aha-request__step', dialog);
     const count = $('#rq-count', dialog);
@@ -278,7 +252,8 @@
       if (typeof window.gtag === 'function') window.gtag('event', event, params);
     };
 
-    function show(step) {
+    // mode: 'open' when it was just opened, otherwise a step change.
+    function show(step, mode) {
       current = step;
       steps.forEach((el) => {
         el.hidden = el.dataset.step !== String(step);
@@ -294,9 +269,12 @@
       // Step 1's yellow note already gives the number, so it isn't said twice.
       talk.parentElement.hidden = step === 1;
       const title = $(`#rq-title-${step}`, dialog);
-      dialog.setAttribute('aria-labelledby', title.id);
-      dialog.scrollTop = 0;
-      title.focus();
+      if (!inline) {
+        dialog.setAttribute('aria-labelledby', title.id);
+        dialog.scrollTop = 0;
+      }
+      // On the page, the scroll to the card already happened.
+      title.focus({ preventScroll: inline && mode === 'open' });
       track('request_step', { step: String(step) });
     }
 
@@ -434,19 +412,26 @@
         const input = $(`input[name="${name}"][value="${id}"]`, form);
         if (input && !$(`input[name="${name}"]:checked`, form)) input.checked = true;
       }
+      if (inline) {
+        root.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+        show(current, 'open');
+        return;
+      }
       document.documentElement.classList.add('aha-request-open');
       dialog.showModal();
-      show(current);
+      show(current, 'open');
     }
-    dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('aha-request-open');
-      if (opener && opener.isConnected) opener.focus();
-    });
-    $('[data-rq-close]', dialog).addEventListener('click', () => dialog.close());
-    // A click on the dimmed page around it closes it too.
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
+    if (!inline) {
+      dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('aha-request-open');
+        if (opener && opener.isConnected) opener.focus();
+      });
+      $('[data-rq-close]', dialog).addEventListener('click', () => dialog.close());
+      // A click on the dimmed page around it closes it too.
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
     document.addEventListener('click', (event) => {
       const trigger = event.target.closest('[data-aha-request]');
       if (!trigger) return;

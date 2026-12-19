@@ -162,7 +162,7 @@ export function renderPage({ title, description, section, href, body, bodyClass 
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
   const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
-  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + requestDialog();
+  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + (body.includes('aha-request--inline') ? '' : requestDialog());
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',

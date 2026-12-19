@@ -226,17 +226,27 @@ describe('behavior', () => {
     await context.close();
   });
 
-  test('contact form explains what is missing', async () => {
-    const { tab, context } = await open('contact.html');
-    await tab.locator('#request button[type="submit"]').click();
-    assert.equal(await tab.locator('#f-name').getAttribute('aria-invalid'), 'true');
-    assert.ok(await tab.locator('#f-name-error').isVisible());
-    assert.ok(await tab.locator('#f-name').evaluate((el) => el === document.activeElement));
-    await tab.fill('#f-name', 'Test');
-    await tab.fill('#f-phone', '404 555 0123');
-    await tab.locator('#request button[type="submit"]').click();
-    assert.match(await tab.locator('#request-status').textContent(), /preview/i);
+  test('contact page: the request steps are on the page, and Request service goes to them', async () => {
+    const { tab, context, errors } = await open('contact.html');
+    assert.equal(await tab.locator('dialog#aha-request').count(), 0, 'no pop-up on Contact');
+    assert.equal(await tab.locator('#request.aha-request--inline').count(), 1);
+    assert.ok(await tab.locator('#rq-title-1').isVisible());
+    assert.ok(!(await tab.locator('#rq-title-1').evaluate((el) => el === document.activeElement)), 'no focus grab on load');
+    await tab.locator('.aha-request__next').click();
+    assert.equal(await tab.locator('fieldset[aria-describedby="rq-problem-error"]').getAttribute('aria-invalid'), 'true');
+    assert.ok(await tab.locator('#rq-problem-error').isVisible());
+    await tab.locator('label:has(input[value="stopped"])').click();
+    await tab.locator('.aha-request__next').click();
+    assert.match(await tab.locator('#rq-count').textContent(), /Step 2 of 4/);
+    assert.ok(await tab.locator('#rq-title-2').evaluate((el) => el === document.activeElement), 'focus on the new step');
+    await tab.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await tab.locator('.aha-header__request').click();
+    await tab.waitForTimeout(900);
+    const top = await tab.locator('#request').evaluate((el) => el.getBoundingClientRect().top);
+    assert.ok(top >= 0 && top < 300, `card scrolled into view (${top})`);
+    assert.ok(await tab.locator('#rq-title-2').evaluate((el) => el === document.activeElement), 'answers kept, focus on the current step');
     await context.close();
+    assert.deepEqual(errors, []);
   });
 
   test('request pop-up: opens from the header, checks each step, and ends on request sent', async () => {

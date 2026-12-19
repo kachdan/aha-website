@@ -6,7 +6,7 @@ The live site stays on Squarespace. This folder holds everything that gets paste
 squarespace/
   header.html        The site header with the menu. Replaces Squarespace's own header.
   footer.html        The site footer. Replaces Squarespace's own footer.
-  request.html       The "Request service" pop-up. Goes on every page, after the footer.
+  request.html       The "Request service" pop-up. Goes on every page, after the footer, except Contact: that page has the steps built in.
   blocks/<page>/     One code block per section, numbered in page order.
 ```
 

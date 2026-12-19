@@ -23,14 +23,14 @@ const error = (id, text) => `<p class="aha-field__error" id="${id}" hidden>${tex
 const step = (n, content) =>
   `<div class="aha-request__step" data-step="${n}"${n === 1 ? '' : ' hidden'}>${content}</div>`;
 
-const title = (n, text, sub) =>
-  join(`<h2 class="aha-request__title" id="rq-title-${n}" tabindex="-1">${text}</h2>`, sub && `<p class="aha-request__sub">${sub}</p>`);
+const title = (h, n, text, sub) =>
+  join(`<${h} class="aha-request__title" id="rq-title-${n}" tabindex="-1">${text}</${h}>`, sub && `<p class="aha-request__sub">${sub}</p>`);
 
-function stepOne() {
+function stepOne(h) {
   return step(
     1,
     join(
-      `<fieldset class="aha-request__group" aria-describedby="rq-problem-error"><legend>${title(1, 'What&rsquo;s going on?', 'Pick the closest one. You can add details later.')}</legend>`,
+      `<fieldset class="aha-request__group" aria-describedby="rq-problem-error"><legend>${title(h, 1, 'What&rsquo;s going on?', 'Pick the closest one. You can add details later.')}</legend>`,
       `<div class="aha-request__tiles">${request.problems.map((p) => tile('problem', p, true)).join('')}</div>`,
       error('rq-problem-error', 'Pick the closest one, or Something else.'),
       '</fieldset>',
@@ -39,11 +39,11 @@ function stepOne() {
   );
 }
 
-function stepTwo() {
+function stepTwo(h) {
   return step(
     2,
     join(
-      `<fieldset class="aha-request__group" aria-describedby="rq-system-error"><legend>${title(2, 'Which system is it?', 'If you&rsquo;re not sure, that&rsquo;s fine. We&rsquo;ll figure it out.')}</legend>`,
+      `<fieldset class="aha-request__group" aria-describedby="rq-system-error"><legend>${title(h, 2, 'Which system is it?', 'If you&rsquo;re not sure, that&rsquo;s fine. We&rsquo;ll figure it out.')}</legend>`,
       `<div class="aha-request__tiles aha-request__tiles--2">${request.systems.map((s) => tile('system', s, true)).join('')}</div>`,
       error('rq-system-error', 'Pick one, or Not sure.'),
       '</fieldset>',
@@ -52,11 +52,11 @@ function stepTwo() {
   );
 }
 
-function stepThree() {
+function stepThree(h) {
   return step(
     3,
     join(
-      title(3, 'Where is the home, and when works?'),
+      title(h, 3, 'Where is the home, and when works?'),
       '<div class="aha-field"><label for="rq-zip">ZIP code of the home</label>',
       '<input id="rq-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="rq-zip-note rq-zip-error">',
       '<p class="aha-field__help" id="rq-zip-note" aria-live="polite"></p>',
@@ -71,7 +71,7 @@ function stepThree() {
   );
 }
 
-function stepFour() {
+function stepFour(h) {
   const field = (id, label, input, help) =>
     join(
       `<div class="aha-field"><label for="rq-${id}">${label}</label>${input}`,
@@ -86,7 +86,7 @@ function stepFour() {
   return step(
     4,
     join(
-      title(4, 'How should we reach you?'),
+      title(h, 4, 'How should we reach you?'),
       '<div class="aha-request__pair">',
       field('name', 'First name', '<input id="rq-name" name="name" type="text" autocomplete="given-name" required aria-describedby="rq-name-error">'),
       field('phone', 'Phone number', '<input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="rq-phone-help rq-phone-error">', 'So we can set up your visit.'),
@@ -102,7 +102,7 @@ function stepFour() {
   );
 }
 
-function sent() {
+function sent(h) {
   const next = [
     ['We call or text you <span data-rq-when>' + request.promise + '</span>', `During business hours, ${business.hours.short}. After hours, as soon as we open.`],
     ['We set a time together', 'We confirm an arrival window that works for you.'],
@@ -110,7 +110,7 @@ function sent() {
   ];
   return `<div class="aha-request__step aha-request__sent" data-step="sent" hidden>${join(
     icon('circle-check', 'aha-request__sent-icon'),
-    `<h2 class="aha-request__title" id="rq-title-sent" tabindex="-1">Thanks<span data-rq-name></span>. Your request is in.</h2>`,
+    `<${h} class="aha-request__title" id="rq-title-sent" tabindex="-1">Thanks<span data-rq-name></span>. Your request is in.</${h}>`,
     '<p class="aha-request__sub">Here&rsquo;s what happens next.</p>',
     `<ol class="aha-request__after">${next.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`,
     '<div class="aha-request__recap"><p><b>Your request</b></p><ul data-rq-recap></ul></div>',
@@ -119,23 +119,48 @@ function sent() {
   )}</div>`;
 }
 
-/** The pop-up. One per page, after the footer. */
-export function requestDialog() {
+const data = () =>
+  `data-endpoint="${escape(request.endpoint)}" data-promise="${escape(request.promise)}" data-defaults="${escape(JSON.stringify(request.pageDefaults))}" data-zips="${escape(JSON.stringify(request.areaZips))}"`;
+
+/** The steps, the "Rather talk?" line and the buttons, shared by both versions. */
+function form(h, top) {
   const phone = `<a href="${business.phone.href}">${business.phone.display}</a>`;
   return join(
-    `<dialog class="aha-request" id="aha-request" aria-labelledby="rq-title-1" data-endpoint="${escape(request.endpoint)}" data-promise="${escape(request.promise)}" data-defaults="${escape(JSON.stringify(request.pageDefaults))}" data-zips="${escape(JSON.stringify(request.areaZips))}">`,
     '<form class="aha-request__form" novalidate>',
-    '<div class="aha-request__top"><p class="aha-request__count" id="rq-count" aria-live="polite">Step 1 of 4</p>',
-    `<button class="aha-request__close" type="button" data-rq-close>${icon('x')}<span class="aha-sr-only">Close</span></button></div>`,
+    top,
     '<div class="aha-request__bar" aria-hidden="true"><span></span></div>',
-    stepOne(),
-    stepTwo(),
-    stepThree(),
-    stepFour(),
-    sent(),
+    stepOne(h),
+    stepTwo(h),
+    stepThree(h),
+    stepFour(h),
+    sent(h),
     `<p class="aha-request__talk" hidden>${icon('phone')}<span data-rq-talk>Rather talk? Call or text ${phone}.</span></p>`,
     '<div class="aha-request__footer"><button class="aha-request__back" type="button" data-rq-back hidden>Back</button>',
     '<button class="aha-btn aha-btn--primary aha-glow aha-request__next" type="submit"><span data-rq-next>Next: your system</span></button></div>',
-    '</form></dialog>',
+    '</form>',
+  );
+}
+
+const count = '<p class="aha-request__count" id="rq-count" aria-live="polite">Step 1 of 4</p>';
+
+/** The pop-up. One per page, after the footer, except on Contact. */
+export function requestDialog() {
+  return join(
+    `<dialog class="aha-request" id="aha-request" aria-labelledby="rq-title-1" ${data()}>`,
+    form('h2', `<div class="aha-request__top">${count}<button class="aha-request__close" type="button" data-rq-close>${icon('x')}<span class="aha-sr-only">Close</span></button></div>`),
+    '</dialog>',
+  );
+}
+
+/**
+ * The same steps right on the Contact page (Figma R2). Every
+ * "Request service" link on that page scrolls here instead of opening
+ * the pop-up. id="request" keeps old contact.html#request links working.
+ */
+export function requestInline() {
+  return join(
+    `<section class="aha-request aha-request--inline" id="request" aria-labelledby="rq-heading" ${data()}>`,
+    form('h3', `<div class="aha-request__top"><h2 class="aha-request__heading" id="rq-heading">Request service</h2>${count}</div>`),
+    '</section>',
   );
 }

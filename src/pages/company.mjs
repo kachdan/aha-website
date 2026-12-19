@@ -1,8 +1,9 @@
 /**
  * About, Reviews, Financing and Contact.
  */
-import { business, links, preview } from '../site.mjs';
-import { button, callButton, callout, checklist, ctaBand, escape, eyebrow, faq, featureCards, hero, icon, join, link, related, section, steps } from '../html.mjs';
+import { business, links, request } from '../site.mjs';
+import { requestInline } from '../request.mjs';
+import { button, callButton, callout, checklist, ctaBand, eyebrow, faq, featureCards, hero, icon, join, link, related, section, steps } from '../html.mjs';
 import { reviewWall, serviceArea } from '../sections.mjs';
 
 /* ---------- About ---------- */
@@ -141,23 +142,11 @@ export function financing() {
 export function contact() {
   const { phone, email, address, hours } = business;
   const way = (iconName, label, value) => `<li><span class="aha-tile aha-tile--soft">${icon(iconName)}</span><p><span>${label}</span>${value}</p></li>`;
-  const form = join(
-    `<form class="aha-form" id="request" novalidate data-preview-note="${escape(preview.formNote)}">`,
-    '<h2 class="aha-form__title">Send us a note</h2>',
-    '<p class="aha-form__hint">All fields marked required must be filled in.</p>',
-    '<div class="aha-field"><label for="f-name">Name <span class="aha-field__req">(required)</span></label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error"><p class="aha-field__error" id="f-name-error" hidden>Please enter your name.</p></div>',
-    '<div class="aha-field"><label for="f-phone">Phone number <span class="aha-field__req">(required)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="f-phone-help f-phone-error"><p class="aha-field__help" id="f-phone-help">We only use this to call you back.</p><p class="aha-field__error" id="f-phone-error" hidden>Please enter a 10 digit phone number we can call.</p></div>',
-    '<div class="aha-field"><label for="f-service">Service</label><select id="f-service" name="service"><option value="">Choose a service</option><option>Repair</option><option>New system</option><option>Ductless mini split</option><option>Maintenance plan</option><option>Something else</option></select></div>',
-    '<div class="aha-field"><label for="f-details">Details</label><textarea id="f-details" name="details" rows="4" aria-describedby="f-details-help"></textarea><p class="aha-field__help" id="f-details-help">What is the system doing?</p></div>',
-    '<button class="aha-btn aha-btn--primary aha-glow" type="submit"><span>Request a call back</span></button>',
-    `<p class="aha-form__status" id="request-status" role="status">We&rsquo;ll call or text you back during business hours.</p>`,
-    '</form>',
-  );
   const body = join(
     hero({
       eyebrow: 'Contact',
       title: 'Call or text, and talk to a real person',
-      lead: `${hours.short}. Or send a note and we&rsquo;ll get back to you.`,
+      lead: `${hours.short}. Or request service below, and we&rsquo;ll call or text you ${request.promise}.`,
       actions: callButton(),
     }),
     section(
@@ -169,7 +158,7 @@ export function contact() {
         way('map-pin', 'Shop', link(`${address.street}, ${address.city}, ${address.region} ${address.postalCode}`, links.map, { external: true })),
         way('clock', 'Hours', `<b>${hours.lines.join('<br>')}</b>`),
         '</ul></div>',
-        form,
+        requestInline(),
         '</div>',
       ),
     ),
@@ -192,7 +181,7 @@ export function contact() {
   return {
     href: 'contact.html',
     title: 'Contact',
-    description: 'Call or text 404.732.6500 and talk to a real person, Monday to Friday 8 to 5 and Saturday 10 to 2. Or send a note and we\u2019ll call you back.',
+    description: 'Call or text 404.732.6500 and talk to a real person, Monday to Friday 8 to 5 and Saturday 10 to 2. Or request service online in 4 quick steps.',
     section: 'Contact',
     body,
   };
