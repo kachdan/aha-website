@@ -10,6 +10,13 @@ export const business = {
   name: 'Alternative Heating & Air',
   legalName: 'Alternative Heating & Air, Inc.',
   since: 2002,
+  // Checked December 20, 2026 on the state lookup: Victor Shvets, Conditioned Air
+  // Contractor, Restricted (Class I), active through November 30, 2027.
+  // Georgia law (O.C.G.A. 43-14-9) asks for the number on advertising.
+  license: {
+    number: 'CR109339',
+    lookup: 'https://goals.sos.ga.gov/GASOSOneStop/s/licensee-search',
+  },
   phone: {
     display: '404.732.6500',
     href: 'tel:4047326500',

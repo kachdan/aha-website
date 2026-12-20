@@ -337,6 +337,20 @@ describe('behavior', () => {
     await wide.context.close();
   });
 
+  test('licensed and insured, with the state license number, near the top and in the footer', async () => {
+    for (const [page, width] of [['index.html', 1440], ['ac-repair.html', 390]]) {
+      const { tab, context } = await open(page, width);
+      const top = tab.locator('main .aha-trust').first();
+      assert.ok(await top.isVisible(), `${page}: under the hero buttons`);
+      assert.match(await top.textContent(), /Licensed and insured\. Georgia license CR109339/);
+      assert.match(await tab.locator('.aha-footer .aha-trust').textContent(), /CR109339/);
+      const check = tab.locator('.aha-footer__check a');
+      assert.equal(await check.getAttribute('target'), '_blank');
+      assert.match(await check.getAttribute('href'), /^https:\/\/goals\.sos\.ga\.gov\//);
+      await context.close();
+    }
+  });
+
   test('no page scrolls sideways', async () => {
     for (const width of [320, 390, 768, 1024, 1440]) {
       for (const page of pages) {

@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { business, footerNav, links, mainNav, preview, request, servicesMenu } from './site.mjs';
-import { button, escape, icon, iconSprite, join, link } from './html.mjs';
+import { button, escape, icon, iconSprite, join, link, trustLine } from './html.mjs';
 import { requestDialog } from './request.mjs';
 
 /** The logo as a symbol. Its two colors follow CSS, so the footer can show it in white. */
@@ -94,7 +94,7 @@ export function siteFooter({ href } = {}) {
   return join(
     '<footer class="aha-footer"><div class="aha-container">',
     '<div class="aha-footer__grid">',
-    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p>${facebookCard()}</div>`,
+    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p>${trustLine(`Licensed and insured. Georgia conditioned air license ${business.license.number}.`)}<p class="aha-footer__check">${link('Check it with the state', business.license.lookup, { external: true })}</p>${facebookCard()}</div>`,
     `<nav aria-labelledby="footer-company"><h2 id="footer-company">Company</h2>${list(footerNav.company)}</nav>`,
     '<div><h2>Contact</h2><ul>',
     `<li><a href="${phone.href}">${phone.display}</a></li>`,

@@ -3,7 +3,7 @@
  * then services, reviews, the maintenance plan and the service area.
  */
 import { business } from '../site.mjs';
-import { button, callButton, checklist, eyebrow, icon, join, requestButton, section } from '../html.mjs';
+import { button, callButton, checklist, eyebrow, icon, join, requestButton, section, trustLine } from '../html.mjs';
 import { planBand, reviewWall } from '../sections.mjs';
 
 /**
@@ -108,7 +108,7 @@ export function home() {
   const body = join(
     // Hero with the symptom picker
     `<section class="aha-section aha-section--dark aha-home-hero"><div class="aha-home-hero__photo" aria-hidden="true"></div><div class="aha-container">`,
-    `<div class="aha-home-hero__intro">${eyebrow('Heating and cooling around Atlanta')}<h1>What&rsquo;s your system doing?</h1><p class="aha-lead">Tap what sounds right. We&rsquo;ll tell you what to check first, and when to call.</p>${callButton()}</div>`,
+    `<div class="aha-home-hero__intro">${eyebrow('Heating and cooling around Atlanta')}<h1>What&rsquo;s your system doing?</h1><p class="aha-lead">Tap what sounds right. We&rsquo;ll tell you what to check first, and when to call.</p>${callButton()}${trustLine()}</div>`,
     picker(),
     '</div></section>',
     // The answer

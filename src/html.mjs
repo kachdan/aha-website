@@ -109,12 +109,16 @@ export function section(content, { tone = 'light', id, className = '' } = {}) {
 export const eyebrow = (text) => `<p class="aha-eyebrow">${text}</p>`;
 
 /** Page hero: eyebrow or breadcrumb, the one h1, a lead line and actions. */
+/** Licensed and insured, with the state license number (Figma trust/licensed). */
+export const trustLine = (text = `Licensed and insured. Georgia license ${business.license.number}`) =>
+  `<p class="aha-trust">${icon('shield-check')}<span>${text}</span></p>`;
+
 export function hero({ eyebrow: eye, crumb, title, lead, actions }) {
   const top = crumb
     ? `<nav class="aha-crumb" aria-label="Breadcrumb"><a href="${crumb.href}">${crumb.label}</a><span aria-hidden="true">/</span><span aria-current="page">${crumb.current}</span></nav>`
     : eyebrow(eye);
   return section(
-    join(top, `<h1>${title}</h1>`, lead && `<p class="aha-lead">${lead}</p>`, actions && `<div class="aha-actions">${actions}</div>`),
+    join(top, `<h1>${title}</h1>`, lead && `<p class="aha-lead">${lead}</p>`, actions && `<div class="aha-actions">${actions}</div>`, actions && trustLine()),
     { tone: 'dark', className: 'aha-hero' },
   );
 }

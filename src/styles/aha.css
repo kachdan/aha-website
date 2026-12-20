@@ -239,6 +239,25 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 }
 .aha-actions--after { margin-top: 40px; }
 
+/* Licensed and insured, under the hero buttons and in the footer (Figma trust/licensed). */
+.aha-trust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  /* Figma text style body-lg/default */
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #e8f2f8;
+}
+.aha-trust .aha-icon { flex: none; width: 22px; height: 22px; }
+/* In the footer it matches the footer text (body-base/default). */
+.aha-footer .aha-trust { margin-top: 16px; font-size: inherit; line-height: inherit; color: var(--aha-on-dark-muted); }
+.aha-footer .aha-trust .aha-icon { width: 20px; height: 20px; }
+.aha-footer__check { margin-top: 8px; }
+.aha-footer .aha-footer__check a { text-decoration: underline; text-underline-offset: 3px; }
+
 /* 4. Buttons --------------------------------------------------------------- */
 
 .aha-btn {

@@ -11,7 +11,7 @@ import { reviewWall, serviceArea } from '../sections.mjs';
 export function about() {
   const proof = [
     ['house', `Local since ${business.since}`, 'Serving the Atlanta area'],
-    ['shield-check', 'Licensed and insured', 'Ask for proof any time'],
+    ['shield-check', 'Licensed and insured', `Georgia license ${business.license.number}`],
     ['message-square', 'Call or text', `A real person, ${business.hours.compact}`],
   ];
   const body = join(
