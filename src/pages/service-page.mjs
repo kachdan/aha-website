@@ -11,6 +11,7 @@ export function servicePage(page) {
       title: page.title,
       lead: page.lead,
       actions: callButton() + requestButton(),
+      photo: page.slug,
     }),
     section(`<h2>${page.signsTitle}</h2>${featureCards(page.signs)}`, { tone: 'wash' }),
     section(`<div class="aha-split aha-split--center"><div><h2>${page.checksTitle}</h2>${checklist(page.checks)}</div>${callout(page.callout)}</div>`),

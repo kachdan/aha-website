@@ -497,6 +497,45 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 .aha-hero .aha-lead a { color: var(--aha-white); text-underline-offset: 3px; }
 .aha-hero > .aha-container > :last-child { margin-bottom: 0; }
 
+/*
+ * Service page hero photos (Figma: Hero photo + Hero fade, December 21).
+ * Desktop: the photo at half strength on the right, under a navy fade that's solid behind the text.
+ * Tablets and phones: the photo at a quarter strength behind the lead and buttons, with soft top and bottom edges.
+ * Stock photos plus Dan's own thermostat photo. Never caption them as Victor's jobs.
+ */
+.aha-hero--photo > .aha-container { position: relative; }
+.aha-hero__photo { position: absolute; inset: 0; pointer-events: none; }
+.aha-hero__photo::before,
+.aha-hero__photo::after { content: ''; position: absolute; inset: 0; }
+.aha-hero__photo::before { background: right center / cover no-repeat; opacity: 0.5; }
+.aha-hero__photo::after {
+  background: linear-gradient(90deg, var(--aha-navy) 45%, rgb(17 55 76 / 0.35) 78%, rgb(17 55 76 / 0.1));
+}
+.aha-hero__photo--furnace-repair::before { background-image: url('img/heroes/furnace-repair-wide.jpg'); }
+.aha-hero__photo--ac-repair::before { background-image: url('img/heroes/ac-repair-wide.jpg'); }
+.aha-hero__photo--heat-pump-repair::before { background-image: url('img/heroes/heat-pump-repair-wide.jpg'); }
+.aha-hero__photo--new-systems::before { background-image: url('img/heroes/new-systems-wide.jpg'); }
+.aha-hero__photo--ductless-mini-splits::before { background-image: url('img/heroes/ductless-mini-splits-wide.jpg'); }
+.aha-hero__photo--maintenance-plan::before { background-image: url('img/heroes/maintenance-plan-wide.jpg'); }
+@media (max-width: 1000px) {
+  .aha-hero__photo { top: 26%; }
+  .aha-hero__photo::before {
+    opacity: 0.25;
+    -webkit-mask: linear-gradient(transparent, #000 30%, #000 80%, rgb(0 0 0 / 0.2));
+    mask: linear-gradient(transparent, #000 30%, #000 80%, rgb(0 0 0 / 0.2));
+  }
+  .aha-hero__photo::after { display: none; }
+}
+@media (max-width: 600px) {
+  .aha-hero__photo::before { background-position: center; }
+  .aha-hero__photo--furnace-repair::before { background-image: url('img/heroes/furnace-repair-narrow.jpg'); }
+  .aha-hero__photo--ac-repair::before { background-image: url('img/heroes/ac-repair-narrow.jpg'); }
+  .aha-hero__photo--heat-pump-repair::before { background-image: url('img/heroes/heat-pump-repair-narrow.jpg'); }
+  .aha-hero__photo--new-systems::before { background-image: url('img/heroes/new-systems-narrow.jpg'); }
+  .aha-hero__photo--ductless-mini-splits::before { background-image: url('img/heroes/ductless-mini-splits-narrow.jpg'); }
+  .aha-hero__photo--maintenance-plan::before { background-image: url('img/heroes/maintenance-plan-narrow.jpg'); }
+}
+
 .aha-crumb {
   display: flex;
   flex-wrap: wrap;
@@ -1326,7 +1365,7 @@ html.aha-request-open { overflow: hidden; }
 }
 
 @media print {
-  .aha-header, .aha-tabs, .aha-home-hero__photo, .aha-skip, .aha-contact-menu { display: none; }
+  .aha-header, .aha-tabs, .aha-home-hero__photo, .aha-hero__photo, .aha-skip, .aha-contact-menu { display: none; }
   .aha-section--dark, .aha-footer { background: none; color: #000; }
   .aha-section--dark h2 { color: #000; }
 }

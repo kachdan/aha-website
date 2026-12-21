@@ -113,14 +113,16 @@ export const eyebrow = (text) => `<p class="aha-eyebrow">${text}</p>`;
 export const trustLine = (text = `Licensed and insured. Georgia license ${business.license.number}`) =>
   `<p class="aha-trust">${icon('shield-check')}<span>${text}</span></p>`;
 
-export function hero({ eyebrow: eye, crumb, title, lead, actions }) {
+export function hero({ eyebrow: eye, crumb, title, lead, actions, photo }) {
   const top = crumb
     ? `<nav class="aha-crumb" aria-label="Breadcrumb"><a href="${crumb.href}">${crumb.label}</a><span aria-hidden="true">/</span><span aria-current="page">${crumb.current}</span></nav>`
     : eyebrow(eye);
-  return section(
+  const html = section(
     join(top, `<h1>${title}</h1>`, lead && `<p class="aha-lead">${lead}</p>`, actions && `<div class="aha-actions">${actions}</div>`, actions && trustLine()),
-    { tone: 'dark', className: 'aha-hero' },
+    { tone: 'dark', className: photo ? 'aha-hero aha-hero--photo' : 'aha-hero' },
   );
+  // Photo behind the text (Figma: Hero photo + Hero fade). It's decoration, so screen readers skip it.
+  return photo ? html.replace('><div class="aha-container">', `><div class="aha-hero__photo aha-hero__photo--${photo}" aria-hidden="true"></div><div class="aha-container">`) : html;
 }
 
 /** A checklist with green checks. */
