@@ -34,18 +34,19 @@ export const business = {
     sentence: 'Monday to Friday 8 to 5, and Saturday 10 to 2.',
     lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, 10 AM to 2 PM'],
   },
+  /** Victor's service area (call on December 20, 2026). Towns in the order the site lists them. */
+  serviceCounties: 'Cherokee, Cobb, Forsyth, north Fulton, Gwinnett and DeKalb',
   serviceArea: [
-    'Cumming',
-    'Suwanee',
-    'Johns Creek',
-    'Alpharetta',
-    'Duluth',
-    'Sugar Hill',
-    'Buford',
-    'Lawrenceville',
+    'Canton', 'Woodstock', 'Kennesaw', 'Marietta', 'Smyrna', 'Roswell', 'Milton',
+    'Alpharetta', 'Johns Creek', 'Sandy Springs', 'Dunwoody', 'Cumming', 'Suwanee',
+    'Duluth', 'Buford', 'Flowery Branch', 'Gainesville', 'Lawrenceville', 'Snellville',
+    'Tucker', 'Decatur',
   ],
   rating: { score: '5.0', source: 'Google' },
 };
+
+/** Turns { Town: [zip, ...] } into { zip: Town }. */
+const zipsByTown = (towns) => Object.fromEntries(Object.entries(towns).flatMap(([town, zips]) => zips.map((zip) => [zip, town])));
 
 /**
  * The "Request service" pop-up (Figma exploration R1).
@@ -77,19 +78,68 @@ export const request = {
   when: ['As soon as possible', 'This week', 'I&rsquo;m flexible'],
   timeOfDay: ['Morning', 'Afternoon', 'Saturday'],
   /**
-   * ZIP codes of the service area cities, so the pop-up can say "Good news".
+   * ZIP codes inside Victor's service area outline, so the pop-up can say
+   * "Good news". Built from the ZIP centroids inside the outline, plus a few
+   * set by hand (Johns Creek, Sugar Hill, Sandy Springs, Dunwoody, Gainesville).
    * A ZIP that isn't listed is never turned away: we just confirm it when we call.
    */
-  areaZips: {
-    30028: 'Cumming', 30040: 'Cumming', 30041: 'Cumming',
-    30024: 'Suwanee',
-    30022: 'Johns Creek', 30097: 'Johns Creek',
-    30004: 'Alpharetta', 30005: 'Alpharetta', 30009: 'Alpharetta',
-    30096: 'Duluth',
-    30518: 'Sugar Hill',
-    30519: 'Buford',
-    30043: 'Lawrenceville', 30044: 'Lawrenceville', 30045: 'Lawrenceville', 30046: 'Lawrenceville',
-  },
+  areaZips: zipsByTown({
+    Acworth: [30101, 30102],
+    Alpharetta: [30004, 30005, 30009, 30023],
+    Atlanta: [
+      30301, 30302, 30303, 30304, 30305, 30306, 30307, 30308, 30309, 30310,
+      30311, 30312, 30313, 30314, 30317, 30318, 30319, 30321, 30322, 30324,
+      30325, 30326, 30327, 30329, 30332, 30333, 30334, 30339, 30340, 30341,
+      30342, 30343, 30345, 30346, 30347, 30348, 30353, 30355, 30356, 30357,
+      30358, 30359, 30360, 30361, 30362, 30363, 30364, 30366, 30368, 30369,
+      30370, 30371, 30374, 30375, 30376, 30377, 30378, 30379, 30380, 30384,
+      30385, 30387, 30388, 30389, 30390, 30392, 30394, 30396, 30398, 30399,
+      31106, 31107, 31119, 31120, 31126, 31131, 31136, 31139, 31141, 31145,
+      31146, 31150, 31156, 31191, 31192, 31193, 31195, 31196, 31197, 31198,
+      31199,
+    ],
+    Auburn: [30011],
+    'Avondale Estates': [30002],
+    Braselton: [30517],
+    Buford: [30515, 30519],
+    Canton: [30114, 30115, 30169],
+    'Chestnut Mountain': [30502],
+    Clarkdale: [30111],
+    Clarkston: [30021],
+    Cumming: [30028, 30040, 30041],
+    Dacula: [30019],
+    Decatur: [30030, 30031, 30032, 30033, 30036, 30037],
+    Duluth: [30026, 30029, 30095, 30096, 30098, 30099],
+    Dunwoody: [30338],
+    'Flowery Branch': [30542],
+    Gainesville: [30501, 30503, 30504, 30507],
+    Grayson: [30017],
+    'Holly Springs': [30142],
+    Hoschton: [30548],
+    'Johns Creek': [30022, 30097],
+    Kennesaw: [30144, 30152, 30156, 30160, 31144],
+    Lawrenceville: [30042, 30043, 30044, 30045, 30046, 30049],
+    Lebanon: [30146],
+    Lilburn: [30047, 30048],
+    Loganville: [30052],
+    Marietta: [
+      30006, 30007, 30008, 30060, 30061, 30062, 30063, 30064, 30065, 30066,
+      30067, 30068, 30069, 30090,
+    ],
+    Norcross: [30003, 30010, 30071, 30091, 30092, 30093],
+    Oakwood: [30566],
+    'Pine Lake': [30072],
+    Roswell: [30075, 30076, 30077],
+    'Sandy Springs': [30328, 30350],
+    Scottdale: [30079],
+    Smyrna: [30080, 30082],
+    Snellville: [30039, 30078],
+    'Stone Mountain': [30083, 30086, 30087, 30088],
+    'Sugar Hill': [30518],
+    Suwanee: [30024],
+    Tucker: [30084, 30085],
+    Woodstock: [30188, 30189],
+  }),
   /** Which answer comes in already picked, by page. */
   pageDefaults: {
     'furnace-repair': { system: 'heating' },
@@ -106,7 +156,7 @@ export const links = {
   leaveReview: 'https://g.page/r/CTuFw7wgQi-7EBM/review',
   financing: 'https://www.payzer.com/index.php/Account/FinancingOptions/b/5870',
   map: 'https://www.google.com/maps/search/?api=1&query=1040+Haw+Creek+Drive+Cumming+GA+30041',
-  openStreetMap: 'https://www.openstreetmap.org/copyright',
+  naturalEarth: 'https://www.naturalearthdata.com/',
   facebook: 'https://www.facebook.com/alternativeheatingairga',
 };
 

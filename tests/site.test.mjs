@@ -270,7 +270,9 @@ describe('behavior', () => {
     assert.ok(await tab.locator('#rq-zip-error').isVisible(), 'ZIP is required');
     await tab.fill('#rq-zip', '30041');
     assert.match(await tab.locator('#rq-zip-note').textContent(), /Cumming is in our area/);
-    await tab.fill('#rq-zip', '30099');
+    await tab.fill('#rq-zip', '30114');
+    assert.match(await tab.locator('#rq-zip-note').textContent(), /Canton is in our area/, 'ZIPs inside Victor\'s outline');
+    await tab.fill('#rq-zip', '30601');
     assert.match(await tab.locator('#rq-zip-note').textContent(), /confirm we cover/, 'other ZIPs are never turned away');
     await next.click();
     await next.click();
@@ -347,6 +349,26 @@ describe('behavior', () => {
       const check = tab.locator('.aha-footer__check a');
       assert.equal(await check.getAttribute('target'), '_blank');
       assert.match(await check.getAttribute('href'), /^https:\/\/goals\.sos\.ga\.gov\//);
+      await context.close();
+    }
+  });
+
+  test('service area: Victor\'s outline, the towns we name, and fewer pins on a phone', async () => {
+    for (const page of ['services.html', 'about.html', 'reviews.html', 'contact.html']) {
+      assert.match(html[page], /North metro Atlanta, and nearby/, page);
+      assert.match(html[page], /Cherokee, Cobb, Forsyth, north Fulton, Gwinnett and DeKalb/, page);
+      assert.match(html[page], /Including Canton, .* Tucker and Decatur\./, page);
+    }
+    assert.match(html['index.html'], /Serving north metro Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur\./);
+    const schema = JSON.parse(html['index.html'].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const served = JSON.stringify(schema).match(/"areaServed":(\[[^\]]*\])/)[1];
+    for (const town of ['Canton, GA', 'Marietta, GA', 'Gainesville, GA', 'Decatur, GA']) assert.ok(served.includes(town), town);
+    for (const [width, pins] of [[1440, 15], [390, 7]]) {
+      const { tab, context } = await open('services.html', width);
+      const shown = await tab.locator('.aha-map__town').evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== 'none').length);
+      assert.equal(shown, pins, `${width}px shows ${pins} towns`);
+      const credit = tab.locator('.aha-map figcaption a');
+      assert.equal(await credit.getAttribute('target'), '_blank');
       await context.close();
     }
   });

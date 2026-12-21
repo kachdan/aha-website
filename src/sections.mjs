@@ -6,23 +6,32 @@ import { business, links } from './site.mjs';
 import { button, eyebrow, icon, join, link, section } from './html.mjs';
 
 /* ---------- Service area map ----------
- * Highways and Lake Lanier traced from OpenStreetMap, towns placed by
- * their real coordinates. The map frame covers
- * longitude -84.32 to -83.90 and latitude 33.92 to 34.26.
+ * Victor's service area outline (call on December 20, 2026), with
+ * highways and lakes from Natural Earth (public domain). Towns placed by
+ * their real coordinates. The frame covers latitude 33.64 to 34.42 and
+ * longitude -84.84 to about -83.635, drawn at 640 by 500 with the
+ * longitude scaled for this latitude, so the shapes aren't stretched.
  */
 
 const mapBase = readFileSync(new URL('./content/map-base.svg', import.meta.url), 'utf8');
-const frame = { west: -84.32, east: -83.9, south: 33.92, north: 34.26 };
+const frame = { west: -84.84, east: -83.63529, south: 33.64, north: 34.42 };
 const towns = [
-  // [name, latitude, longitude, label side, label side on small screens]
-  ['Cumming', 34.20694, -84.13917, 'right'],
-  ['Alpharetta', 34.0725, -84.25833, 'right'],
-  ['Johns Creek', 34.03333, -84.20278, 'right'],
-  ['Duluth', 34.00528, -84.14917, 'right'],
-  ['Suwanee', 34.05083, -84.06861, 'left', 'right'],
-  ['Sugar Hill', 34.085962, -84.03397, 'right'],
-  ['Buford', 34.13639, -84.03306, 'right'],
-  ['Lawrenceville', 33.95222, -83.99333, 'left'],
+  // [name, latitude, longitude, label side, label side on small screens (null hides the pin there)]
+  ['Canton', 34.2368, -84.4908, 'right', 'right'],
+  ['Woodstock', 34.1015, -84.5194, 'left', null],
+  ['Marietta', 33.9526, -84.5499, 'left', 'left'],
+  ['Smyrna', 33.884, -84.5144, 'left', null],
+  ['Roswell', 34.0232, -84.3616, 'left', null],
+  ['Alpharetta', 34.0754, -84.2941, 'right', 'right'],
+  ['Johns Creek', 34.0289, -84.1986, 'right', null],
+  ['Sandy Springs', 33.9304, -84.3733, 'right', null],
+  ['Cumming', 34.2073, -84.1402, 'right', 'right'],
+  ['Buford', 34.1207, -84.0044, 'right', null],
+  ['Gainesville', 34.2979, -83.8241, 'left', 'left'],
+  ['Lawrenceville', 33.9562, -83.988, 'right', 'left'],
+  ['Snellville', 33.8573, -84.0199, 'right', null],
+  ['Decatur', 33.7748, -84.2963, 'right', null],
+  ['Atlanta', 33.749, -84.388, 'left', 'left'],
 ];
 const pct = (n) => `${n.toFixed(2)}%`;
 const x = (lon) => ((lon - frame.west) / (frame.east - frame.west)) * 100;
@@ -31,33 +40,41 @@ const y = (lat) => ((frame.north - lat) / (frame.north - frame.south)) * 100;
 const pin =
   '<svg class="aha-map__pin" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.2"/></svg>';
 
+function townClass(side, small) {
+  if (small === null) return `aha-map__town aha-map__town--${side} aha-map__town--hide-small`;
+  return `aha-map__town aha-map__town--${side}${small !== side ? ` aha-map__town--${small}-small` : ''}`;
+}
+
 function serviceAreaMap() {
   const pins = towns
-    .map(([name, lat, lon, side, small = side]) => `<li class="aha-map__town aha-map__town--${side}${small !== side ? ` aha-map__town--${small}-small` : ''}" style="left:${pct(x(lon))};top:${pct(y(lat))}">${pin}<span>${name}</span></li>`)
+    .map(([name, lat, lon, side, small]) => `<li class="${townClass(side, small)}" style="left:${pct(x(lon))};top:${pct(y(lat))}">${pin}<span>${name}</span></li>`)
     .join('');
-  // [label, key, left %, top %, and on small screens where the big spot is crowded: left %, top %]
+  // [label, key, left %, top %, angle in degrees, shown on small screens]
   const roads = [
-    ['Lake Lanier', 'lake', 77, 7.5],
-    ['GA 400', 'ga400', 25, 43.7, 30.7, 32],
-    ['I-85', 'i85', 53, 76.5, 32, 95],
-    ['I-985', 'i985', 93, 27.3],
+    ['Lake Lanier', 'lake', 67, 6, 0, false],
+    ['Lake Allatoona', 'lake', 13, 23, 0, false],
+    ['I-75', 'road', 15, 45, 25, true],
+    ['GA 400', 'road', 52, 36, -55, false],
+    ['I-85', 'road', 91, 37.5, -16, true],
+    ['I-985', 'road', 83, 20, -60, false],
+    ['I-20', 'road', 13, 86, -21, false],
   ]
-    .map(([label, key, left, top, smallLeft = left, smallTop = top]) =>
-      `<span class="aha-map__label aha-map__label--${key}" style="--x:${left}%;--y:${top}%;--x-small:${smallLeft}%;--y-small:${smallTop}%">${label}</span>`)
+    .map(([label, key, left, top, angle, small]) =>
+      `<span class="aha-map__label aha-map__label--${key}${small ? '' : ' aha-map__label--hide-small'}" style="--x:${left}%;--y:${top}%;--angle:${angle}deg">${label}</span>`)
     .join('');
   return join(
     '<figure class="aha-map" aria-label="Service area map">',
-    `<svg class="aha-map__base" viewBox="0 0 620 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mapBase}</svg>`,
+    `<svg class="aha-map__base" viewBox="0 0 640 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">${mapBase}</svg>`,
     `<div class="aha-map__labels" aria-hidden="true">${roads}</div>`,
-    `<ul class="aha-map__towns" aria-label="Towns we serve">${pins}</ul>`,
-    `<figcaption>&copy; ${link('OpenStreetMap', links.openStreetMap, { external: true })} contributors</figcaption>`,
+    `<ul class="aha-map__towns" aria-label="Towns on the map">${pins}</ul>`,
+    `<figcaption>Map data: ${link('Natural Earth', links.naturalEarth, { external: true })}</figcaption>`,
     '</figure>',
   );
 }
 
 export const serviceArea = () =>
   section(
-    `<div class="aha-area"><div>${eyebrow('Where we work')}<h2>North of Atlanta, and nearby</h2><p class="aha-muted">Based in ${business.address.city}. Not sure if we reach you? Call and ask.</p></div>${serviceAreaMap()}</div>`,
+    `<div class="aha-area"><div>${eyebrow('Where we work')}<h2>North metro Atlanta, and nearby</h2><p class="aha-muted">Based in ${business.address.city}. We cover most of ${business.serviceCounties}, plus south Hall and the city of Atlanta. Not sure if we reach you? Call and ask.</p><p class="aha-area__towns">Including ${business.serviceArea.slice(0, -1).join(', ')} and ${business.serviceArea.at(-1)}.</p></div>${serviceAreaMap()}</div>`,
     { id: 'area', tone: 'blue' },
   );
 

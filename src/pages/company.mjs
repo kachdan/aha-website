@@ -167,7 +167,7 @@ export function contact() {
         eyebrow('Good to know'),
         '<h2>Questions we hear a lot</h2>',
         faq([
-          ['What areas do you cover?', `${business.serviceArea.slice(0, -1).join(', ')}, ${business.serviceArea.at(-1)} and nearby. If you&rsquo;re close, call and ask.`],
+          ['What areas do you cover?', `Most of north metro Atlanta. That&rsquo;s ${business.serviceCounties}, plus south Hall and the city of Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur. We&rsquo;re based in ${business.address.city}. If you&rsquo;re close, call and ask.`],
           ['What&rsquo;s in the maintenance plan?', 'Two tune-ups a year, 10% off future service calls, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
           ['Do you offer financing?', 'Yes, through an outside financing company. <a href="financing.html">More on financing</a>'],
           ['When are you open?', business.hours.sentence],
