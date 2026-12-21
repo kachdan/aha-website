@@ -119,7 +119,7 @@ export const servicePages = [
     ],
     checksTitle: 'What we install',
     checks: ['Furnaces', 'Air conditioners and heat pumps', 'Dual fuel systems that run on gas and electricity', 'Ductless mini splits for garages, sunrooms and older homes'],
-    callout: { kind: 'info', iconName: 'file-text', title: 'Already have a quote?', text: 'Text a photo of it to 404.732.6500, or email it to us. We&rsquo;ll give you an honest second opinion, and we won&rsquo;t talk you into equipment you don&rsquo;t need.' },
+    callout: { kind: 'info', iconName: 'file-text', title: 'Already have a quote?', text: 'Text a photo of it to 404.732.6500, or email it to us. It&rsquo;s free in our service area. We&rsquo;ll give you an honest second opinion, and we won&rsquo;t talk you into equipment you don&rsquo;t need.' },
     steps: [
       ['Call or text', 'Tell us about the system you have now. We&rsquo;ll find a time.'],
       ['We look at your house', 'We check the house and size the new system to fit it.'],
@@ -130,6 +130,8 @@ export const servicePages = [
       ['Should I repair or replace?', 'If repairs keep coming back and the house still isn&rsquo;t comfortable, it&rsquo;s worth looking at a new system. We&rsquo;ll tell you honestly if a repair still makes sense.'],
       ['How long does an install take?', 'Most replacements are done in a day. If it needs new ductwork, or you&rsquo;re changing to a different kind of system, plan on a day or two more. We&rsquo;ll tell you before we start.'],
       ['What size system do I need?', 'It depends on the whole house, not just the square footage. We look at the rooms, the windows, the insulation and the ductwork. Too big, and it turns on and off and leaves the house sticky. Too small, and it runs all day.'],
+      ['Is the quote free?', 'Yes. A quote for a new system is free, and so is a second opinion on someone else&rsquo;s quote, anywhere in our service area.'],
+      ['What warranty do you give on an install?', 'Our labor warranty on a new system is usually 2 years. If we replace only part of a system, it&rsquo;s 1 year. Your estimate spells out the exact warranty, and parts carry the manufacturer&rsquo;s warranty.'],
       ['Do you offer financing?', 'Yes, for repairs and new systems from $500. <a href="financing.html">More on financing</a>'],
     ],
     related: [['Furnace repair', 'furnace-repair.html'], ['Ductless mini splits', 'ductless-mini-splits.html'], ['Maintenance plan', 'maintenance-plan.html']],
@@ -187,8 +189,9 @@ export const servicePages = [
     ],
     faqTitle: 'Questions about the maintenance plan',
     faq: [
-      ['What&rsquo;s in the plan?', 'Two tune-ups every 12 months, 10% off repair service calls, and priority service. The 10% doesn&rsquo;t apply to new system installs or to the plan&rsquo;s own tune-up visits.'],
-      ['How much does it cost?', ''],
+      ['What&rsquo;s in the plan?', 'Two tune-ups every 12 months, 10% off repair service calls, a 60 day no breakdown guarantee after each visit, and priority service. The 10% doesn&rsquo;t apply to new system installs or to the plan&rsquo;s own tune-up visits.'],
+      // Prices from the plan agreements customers sign in Housecall Pro (Victor via Dan, December 21, 2026).
+      ['How much does it cost?', 'For a home, $190 a year for one system and $270 for two. For a town home or condo, $165 a year for one system and $250 for two. More systems? Call or text for a price. You pay once a year, and it doesn&rsquo;t renew on its own. We remind you before it ends.'],
       ['Do I need a tune-up if nothing&rsquo;s wrong?', 'Yes, that&rsquo;s the point. A tune-up catches small problems before they turn into a breakdown on the hottest or coldest day.'],
       ['When do the tune-ups happen?', 'One before summer for cooling, and one before winter for heating. We send reminders. If a visit isn&rsquo;t scheduled after the reminders, it doesn&rsquo;t roll over.'],
     ],

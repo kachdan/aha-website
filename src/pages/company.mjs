@@ -34,7 +34,7 @@ export function about() {
       `<h2>How we work</h2>${featureCards([
         ['badge-check', 'Honest diagnosis', 'We find the real cause and show you what we found.'],
         ['credit-card', 'Fair pricing', 'You get the price and your options before we fix anything.'],
-        ['file-text', 'Second opinions welcome', 'Got a big quote from somebody else? Text us a photo of it.'],
+        ['file-text', 'Second opinions welcome', 'Got a big quote from somebody else? Text us a photo of it. It&rsquo;s free in our service area.'],
         ['shield-check', 'No upselling', 'We won&rsquo;t talk you into equipment you don&rsquo;t need.'],
       ])}`,
       { className: 'aha-section--flush-top' },
@@ -114,7 +114,9 @@ export function financing() {
           ['Can I finance a repair, or only a new system?', 'Both. Jobs from $500 to $65,000 can qualify.'],
           ['Does checking my options affect my credit?', 'No. Wisetack uses a soft credit check, so checking your options won&rsquo;t affect your credit score. If you accept a loan, it can show on your credit like any loan.'],
           ['Am I locked in once I check?', 'No. Looking at your options doesn&rsquo;t commit you to anything. You can still pay another way, or decide not to do the work.'],
-          ['What does it cost?', 'It depends on the price, the plan you pick and your credit. Wisetack shows you the full terms before you accept anything. There are no origination fees, no late fees and no fee for paying early.'],
+          // Neutral on purpose, agreed by Victor and Dan on December 21, 2026: Victor goes over the total in person.
+          // Don't add a financing fee line; Wisetack's merchant rules don't allow a surcharge for choosing financing.
+          ['What does it cost?', 'We&rsquo;ll go over your total and your options before you agree to anything. Wisetack&rsquo;s own terms depend on the price, the plan you pick and your credit, and Wisetack shows you the full terms before you accept anything. Wisetack charges no origination fees, no late fees and no fee for paying early.'],
           ['How do I apply?', 'Ask when we give you the price. You&rsquo;ll get a text from Wisetack with a secure link. The option also shows on your estimate and invoice.'],
           ['How do I know the text is real?', 'It comes from Wisetack, and only after you ask us for it. If you get one you didn&rsquo;t expect, call us before you tap it.'],
           ['Can someone other than the homeowner apply?', 'Yes. Anyone tied to the job can apply, not only the homeowner.'],
@@ -166,9 +168,13 @@ export function contact() {
         '<h2>Questions we hear a lot</h2>',
         faq([
           ['What areas do you cover?', `Most of north metro Atlanta. That&rsquo;s ${business.serviceCounties}, plus south Hall and the city of Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur. We&rsquo;re based in ${business.address.city}. If you&rsquo;re close, call and ask.`],
-          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups every 12 months, 10% off repair service calls, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
+          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups every 12 months, 10% off repair service calls, a 60 day no breakdown guarantee after each visit, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
           ['Do you offer financing?', 'Yes, for repairs and new systems from $500. <a href="financing.html">More on financing</a>'],
           ['When are you open?', business.hours.sentence],
+          // Victor's answers via Dan, December 21, 2026.
+          ['What about after hours and Sundays?', 'We don&rsquo;t take emergency calls after 5 on weekdays or on Sundays. Call or text, and we&rsquo;ll get you on the schedule for the next business day. Saturday 10 to 2 is for emergencies, with a $200 visit.'],
+          ['How soon can you come out?', 'Usually the same day or the next day. Call or text, and we&rsquo;ll give you the first opening.'],
+          ['Is there a charge for the visit?', 'Yes, $100 for us to come out and find the problem, or $200 for a Saturday emergency visit. We tell you what we found and the price before any work starts. If you go ahead with the repair, the $100 goes toward it. If not, you just pay the $100.'],
           ['Do you work on heat pumps and furnaces?', 'Yes, both. <a href="heat-pump-repair.html">Heat pump repair</a> and <a href="furnace-repair.html">furnace repair</a>.'],
         ]),
       ),

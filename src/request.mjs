@@ -104,7 +104,7 @@ function stepFour(h) {
 
 function sent(h) {
   const next = [
-    ['We call or text you <span data-rq-when>' + request.promise + '</span>', `During business hours, ${business.hours.weekdays}. After hours and on weekends, as soon as we open. Emergency on a Saturday? Call us.`],
+    ['We call or text you <span data-rq-when>' + request.promise + '</span>', `During business hours, ${business.hours.weekdays}. After hours and on weekends, as soon as we open. Emergency on a Saturday? Call us. The Saturday visit is $200.`],
     ['We set a time together', 'We confirm an arrival window that works for you.'],
     ['A tech comes out', 'Victor or one of the crew, in the arrival window we set together.'],
   ];

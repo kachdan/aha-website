@@ -33,13 +33,13 @@ export const business = {
     postalCode: '30041',
   },
   hours: {
-    // Saturday is for emergencies only, at emergency rates (Victor, via Dan, December 21, 2026).
+    // Saturday is for emergencies only, with a $200 visit (Victor, via Dan, December 21, 2026; OK to show).
     // The structured data below keeps Saturday 10 to 2 so it matches the Google listing.
-    short: 'Monday to Friday 8 to 5. Saturday, emergencies only, 10 to 2. Emergency rates apply',
+    short: 'Monday to Friday 8 to 5. Saturday, emergencies only, 10 to 2, with a $200 visit',
     weekdays: 'Monday to Friday 8 to 5',
     compact: 'Mon to Fri 8 to 5, Sat emergencies only',
-    sentence: 'Monday to Friday, 8 to 5. Saturday, emergencies only, 10 to 2. Emergency rates apply.',
-    lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, emergencies only', '10 AM to 2 PM, emergency rates'],
+    sentence: 'Monday to Friday, 8 to 5. Saturday, emergencies only, 10 to 2, with a $200 visit.',
+    lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, emergencies only', '10 AM to 2 PM, $200 visit'],
   },
   /** Victor's service area (call on December 20, 2026). Towns in the order the site lists them. */
   serviceCounties: 'Cherokee, Cobb, Forsyth, north Fulton, Gwinnett and DeKalb',
