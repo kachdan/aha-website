@@ -14,7 +14,7 @@ export const servicePages = [
   {
     slug: 'furnace-repair',
     name: 'Furnace repair',
-    title: 'Furnace repair in Cumming and Suwanee',
+    title: 'Furnace repair in Cumming and north metro Atlanta',
     description: 'Furnace won\u2019t start or blows cold air? Alternative Heating & Air finds the cause, explains it in plain words, and gives you options first.',
     lead: 'Furnace won&rsquo;t start, keeps shutting off, or blows cold air? We find the cause, explain it in plain words, and tell you your options.',
     signsTitle: 'Signs your furnace needs a look',
@@ -45,7 +45,7 @@ export const servicePages = [
   {
     slug: 'heat-pump-repair',
     name: 'Heat pump repair',
-    title: 'Heat pump repair in Cumming and Suwanee',
+    title: 'Heat pump repair in Cumming and north metro Atlanta',
     description: 'Heat pump blowing cool air in winter or covered in ice? We find the cause, explain it in plain words, and give you your options before any work.',
     lead: 'Heat pump blowing cool air in winter, running nonstop, or covered in ice? We find the cause, explain it in plain words, and tell you your options.',
     signsTitle: 'Signs your heat pump needs a look',
@@ -76,7 +76,7 @@ export const servicePages = [
   {
     slug: 'ac-repair',
     name: 'AC repair',
-    title: 'AC repair in Cumming and Suwanee',
+    title: 'AC repair in Cumming and north metro Atlanta',
     description: 'AC running all day but the house is still warm? Alternative Heating & Air finds the cause, explains it plainly, and gives you options first.',
     lead: 'AC won&rsquo;t turn on, keeps shutting off, or runs all day and the house is still warm? We find the cause, explain it in plain words, and tell you your options.',
     signsTitle: 'Signs your AC needs a look',
@@ -107,7 +107,7 @@ export const servicePages = [
   {
     slug: 'new-systems',
     name: 'New systems',
-    title: 'New heating and cooling systems in Cumming and Suwanee',
+    title: 'New heating and cooling systems in Cumming and north metro Atlanta',
     description: 'When fixing it no longer makes sense, we size a new heating and cooling system for your house and walk you through the choices before you decide.',
     lead: 'When fixing it no longer makes sense, we size a system for your house and walk you through the choices before you decide.',
     signsTitle: 'Signs it may be time to replace',
@@ -137,7 +137,7 @@ export const servicePages = [
   {
     slug: 'ductless-mini-splits',
     name: 'Ductless mini splits',
-    title: 'Ductless mini splits in Cumming and Suwanee',
+    title: 'Ductless mini splits in Cumming and north metro Atlanta',
     description: 'Ductless mini splits for the garage, sunroom, bonus room or older home your system never reaches. We find the right fit and explain your choices.',
     lead: 'For the room your system never reaches, like a garage, a sunroom, a bonus room or an older home without ducts. We find the right fit and walk you through the choices.',
     signsTitle: 'When a mini split makes sense',
@@ -167,7 +167,7 @@ export const servicePages = [
   {
     slug: 'maintenance-plan',
     name: 'Maintenance plan',
-    title: 'Maintenance plan in Cumming and Suwanee',
+    title: 'Maintenance plan in Cumming and north metro Atlanta',
     description: 'Two tune-ups a year, 10% off service calls and priority service. Small checkups catch problems before they turn into a breakdown.',
     lead: 'Small checkups beat big repairs. Two tune-ups a year keep the system running and catch small problems before they turn into a breakdown.',
     signsTitle: 'What&rsquo;s in the plan',

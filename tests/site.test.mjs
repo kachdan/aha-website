@@ -359,6 +359,11 @@ describe('behavior', () => {
       assert.match(html[page], /Cherokee, Cobb, Forsyth, north Fulton, Gwinnett and DeKalb/, page);
       assert.match(html[page], /Including Canton, .* Tucker and Decatur\./, page);
     }
+    for (const page of ['furnace-repair.html', 'ac-repair.html', 'maintenance-plan.html']) {
+      assert.match(html[page], /<h1>[^<]* in Cumming and north metro Atlanta<\/h1>/, `${page} heading names the town and the region`);
+      assert.match(html[page], /<title>[^<]* in Cumming, GA \| Alternative Heating &amp; Air<\/title>/, `${page} tab title`);
+    }
+    assert.doesNotMatch(Object.values(html).join(''), /Cumming and Suwanee/);
     assert.match(html['index.html'], /Serving north metro Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur\./);
     const schema = JSON.parse(html['index.html'].match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const served = JSON.stringify(schema).match(/"areaServed":(\[[^\]]*\])/)[1];

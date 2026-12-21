@@ -77,7 +77,7 @@ export function services() {
   return {
     href: 'services.html',
     title: 'Services',
-    description: 'Heating and cooling repair, new systems, ductless mini splits, air quality and maintenance for homes in Cumming, Suwanee and nearby.',
+    description: 'Heating and cooling repair, new systems, ductless mini splits, air quality and maintenance for homes in Cumming and north metro Atlanta.',
     section: 'Services',
     body,
   };

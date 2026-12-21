@@ -21,7 +21,8 @@ export function servicePage(page) {
   );
   return {
     href: `${page.slug}.html`,
-    title: page.name,
+    // Tab title names the shop's town, kept short so Google shows all of it.
+    title: `${page.name} in Cumming, GA`,
     description: page.description,
     section: 'Services',
     body,
