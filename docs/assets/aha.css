@@ -1061,6 +1061,7 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 .aha-footer__grid > div:first-child p { max-width: 22em; }
 .aha-footer h2 { font: 700 18px/1.45 var(--aha-font-body); letter-spacing: 0; color: var(--aha-white); }
 .aha-footer ul { display: grid; gap: 8px; margin-top: 8px; list-style: none; padding: 0; overflow-wrap: break-word; }
+.aha-footer ul a { overflow-wrap: anywhere; } /* the long email address wraps instead of running into Policies */
 .aha-footer a { text-decoration: none; }
 .aha-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .aha-social {

@@ -82,7 +82,7 @@ const facebookMark =
 /** The one social link on the site: a small card under the footer tagline (Figma F1b). */
 const facebookCard = () =>
   link(
-    `<span class="aha-social__mark">${facebookMark}</span><span class="aha-social__text"><b>Follow us on Facebook</b><span>News and tips from Victor and the crew</span></span>`,
+    `<span class="aha-social__mark">${facebookMark}</span><span class="aha-social__text"><b>Follow us on Facebook</b><span>News and tips from our crew</span></span>`,
     links.facebook,
     { className: 'aha-social aha-glow', external: true },
   );
@@ -94,11 +94,11 @@ export function siteFooter({ href } = {}) {
   return join(
     '<footer class="aha-footer"><div class="aha-container">',
     '<div class="aha-footer__grid">',
-    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Serving the Atlanta area since ${business.since}.</p>${trustLine(`Licensed and insured. Georgia conditioned air license ${business.license.number}.`)}<p class="aha-footer__check">${link('Check it with the state', business.license.lookup, { external: true })}</p>${facebookCard()}</div>`,
+    `<div>${logo('aha-footer__logo', true)}<p>Heating and cooling repair, installs and maintenance. Founded by Victor Shvets in ${business.since}, and serving the Atlanta area ever since.</p>${trustLine(`Licensed and insured. Georgia conditioned air license ${business.license.number}.`)}<p class="aha-footer__check">${link('Check it with the state', business.license.lookup, { external: true })}</p>${facebookCard()}</div>`,
     `<nav aria-labelledby="footer-company"><h2 id="footer-company">Company</h2>${list(footerNav.company)}</nav>`,
     '<div><h2>Contact</h2><ul>',
     `<li><a href="${phone.href}">${phone.display}</a></li>`,
-    `<li><a href="mailto:${email}">${email}</a></li>`,
+    `<li><a href="mailto:${email}">${email.replace('@', '@<wbr>')}</a></li>`,
     `<li>${address.street}<br>${address.city}, ${address.region} ${address.postalCode}</li>`,
     `<li>${hours.lines.join('<br>')}</li>`,
     '</ul></div>',

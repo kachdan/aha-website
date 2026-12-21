@@ -99,7 +99,7 @@ const answers = () =>
     .join('');
 
 const services = [
-  ['Repair', 'Heat pumps, furnaces and air conditioners. We find the problem, explain it, and give you the price before we start.', 'See repairs', 'services.html#heating', 'wrench'],
+  ['Repair', 'Heat pumps, furnaces and air conditioners. Our crew finds the problem, explains it, and gives you the price before any work starts.', 'See repairs', 'services.html#heating', 'wrench'],
   ['New systems', 'Replacements, ductless mini splits and dual fuel setups, sized for your house.', 'See new systems', 'services.html#new-systems', 'air-vent'],
   ['Maintenance', 'Two tune-ups a year to keep things running and catch small problems early.', 'See maintenance', 'maintenance-plan.html', 'calendar-check'],
 ];

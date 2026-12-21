@@ -18,14 +18,14 @@ export function about() {
     hero({
       eyebrow: 'About',
       title: `Locally owned since ${business.since}`,
-      lead: 'Victor and the crew take care of homes across north metro Atlanta. Honest diagnosis, fair pricing, and we won&rsquo;t talk you into equipment you don&rsquo;t need.',
+      lead: 'Our crew takes care of homes across north metro Atlanta. Honest diagnosis, fair pricing, and we won&rsquo;t talk you into equipment you don&rsquo;t need.',
       actions: callButton(),
     }),
     section(
       join(
         '<div class="aha-about">',
-        `<div>${eyebrow('Who we are')}<h2>Victor and a crew you&rsquo;ll get to know</h2><p class="aha-muted">Small enough to know your name, big enough to show up with a full crew on install day. We&rsquo;ve served the Atlanta area since ${business.since}.</p></div>`,
-        checklist(['Same crew, same phone number', 'Locally owned and operated', 'We tell you what can wait']),
+        `<div>${eyebrow('Who we are')}<h2>A crew you&rsquo;ll get to know</h2><p class="aha-muted">Victor Shvets started Alternative Heating &amp; Air in ${business.since}, and he still owns it. Today it&rsquo;s a crew and an office, and we&rsquo;re still small enough to know your name.</p></div>`,
+        checklist(['One number to call or text', 'Locally owned and operated', 'We tell you what can wait']),
         '</div>',
         `<ul class="aha-proof">${proof.map(([iconName, title, text]) => `<li>${icon(iconName)}<p><b>${title}</b><span>${text}</span></p></li>`).join('')}</ul>`,
       ),
@@ -46,7 +46,7 @@ export function about() {
   return {
     href: 'about.html',
     title: 'About',
-    description: 'Locally owned since 2002. Victor and the crew give honest diagnosis and fair pricing, and won\u2019t talk you into equipment you don\u2019t need.',
+    description: 'Locally owned since 2002, founded by Victor Shvets. Our crew gives you an honest diagnosis and fair pricing, and won\u2019t talk you into equipment you don\u2019t need.',
     section: 'About',
     body,
   };
@@ -168,7 +168,7 @@ export function contact() {
         '<h2>Questions we hear a lot</h2>',
         faq([
           ['What areas do you cover?', `Most of north metro Atlanta. That&rsquo;s ${business.serviceCounties}, plus south Hall and the city of Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur. We&rsquo;re based in ${business.address.city}. If you&rsquo;re close, call and ask.`],
-          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups every 12 months, 10% off repair service calls, a 60 day no breakdown guarantee after each visit, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
+          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups every 12 months, 10% off repair service calls, a 60 day no breakdown guarantee after each visit, and priority service. The 10% doesn&rsquo;t apply to new system installs or to the plan&rsquo;s own tune-up visits. <a href="maintenance-plan.html">More on the plan</a>'],
           ['Do you offer financing?', 'Yes, for repairs and new systems from $500. <a href="financing.html">More on financing</a>'],
           ['When are you open?', business.hours.sentence],
           // Victor's answers via Dan, December 21, 2026.
