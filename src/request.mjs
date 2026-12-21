@@ -59,7 +59,7 @@ function stepThree(h) {
       title(h, 3, 'Where is the home, and when works?'),
       '<div class="aha-field"><label for="rq-zip">ZIP code of the home</label>',
       '<input id="rq-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="rq-zip-note rq-zip-error">',
-      '<p class="aha-field__help" id="rq-zip-note" aria-live="polite"></p>',
+      `<p class="aha-field__help aha-zip-note" id="rq-zip-note" aria-live="polite">${icon('triangle-alert', 'aha-zip-note__icon')}<span data-zip-text></span></p>`,
       error('rq-zip-error', 'Please enter the 5 digit ZIP code of the home.'),
       '</div>',
       '<div class="aha-request__pair">',
@@ -120,7 +120,7 @@ function sent(h) {
 }
 
 const data = () =>
-  `data-endpoint="${escape(request.endpoint)}" data-promise="${escape(request.promise)}" data-defaults="${escape(JSON.stringify(request.pageDefaults))}" data-zips="${escape(JSON.stringify(request.areaZips))}"`;
+  `data-endpoint="${escape(request.endpoint)}" data-promise="${escape(request.promise)}" data-defaults="${escape(JSON.stringify(request.pageDefaults))}" data-zips="${escape(JSON.stringify(request.areaZips))}" data-near="${escape(JSON.stringify(request.nearZips))}"`;
 
 /** The steps, the "Rather talk?" line and the buttons, shared by both versions. */
 function form(h, top) {

@@ -15,7 +15,11 @@ export const business = {
   // Georgia law (O.C.G.A. 43-14-9) asks for the number on advertising.
   license: {
     number: 'CR109339',
-    lookup: 'https://goals.sos.ga.gov/GASOSOneStop/s/licensee-search',
+    // Opens Victor's own license record on the state's GOALS lookup (Dan, December 21, 2026).
+    // The same record id came up on December 20 and 21, so it holds across visits.
+    // If the state ever breaks it, fall back to the plain search page:
+    // https://goals.sos.ga.gov/GASOSOneStop/s/licensee-search
+    lookup: 'https://goals.sos.ga.gov/GASOSOneStop/s/licensee-search?selectedlicenseId=srZqBA6rt4hyo%252FgaMnZPngRzcTYMwde0sHRfZVeEusj4%252Fz5TQe4R5K6QfhV9sRRd&searchType=Individual',
   },
   phone: {
     display: '404.732.6500',
@@ -86,6 +90,31 @@ export const request = {
    * set by hand (Johns Creek, Sugar Hill, Sandy Springs, Dunwoody, Gainesville).
    * A ZIP that isn't listed is never turned away: we just confirm it when we call.
    */
+  /**
+   * ZIP codes just outside Victor's outline, within about 15 miles, plus a few inside it that
+   * aren't in the list above (PO boxes). These get "we'll confirm". Any other ZIP gets a
+   * friendly heads-up that it looks outside the area (Dan, December 21, 2026). Built from
+   * the same zipcodes data as areaZips; the script isn't in the repo.
+   */
+  nearZips: {
+    '30012': 'Conyers', '30013': 'Conyers', '30018': 'Jersey', '30034': 'Decatur', '30035': 'Decatur',
+    '30038': 'Lithonia', '30054': 'Oxford', '30058': 'Lithonia', '30073': 'Decatur', '30074': 'Redan',
+    '30081': 'Smyrna', '30094': 'Conyers', '30106': 'Austell', '30107': 'Ball Ground', '30120': 'Cartersville',
+    '30121': 'Cartersville', '30122': 'Lithia Springs', '30123': 'Cassville', '30126': 'Mableton', '30127': 'Powder Springs',
+    '30132': 'Dallas', '30133': 'Douglasville', '30134': 'Douglasville', '30135': 'Douglasville', '30137': 'Emerson',
+    '30141': 'Hiram', '30143': 'Jasper', '30148': 'Marble Hill', '30151': 'Nelson', '30154': 'Douglasville',
+    '30157': 'Dallas', '30168': 'Austell', '30171': 'Rydal', '30177': 'Tate', '30178': 'Taylorsville',
+    '30183': 'Waleska', '30184': 'White', '30213': 'Fairburn', '30236': 'Jonesboro', '30260': 'Morrow',
+    '30272': 'Red Oak', '30273': 'Rex', '30274': 'Riverdale', '30281': 'Stockbridge', '30288': 'Conley',
+    '30291': 'Union City', '30294': 'Ellenwood', '30296': 'Riverdale', '30297': 'Forest Park', '30315': 'Atlanta',
+    '30316': 'Atlanta', '30320': 'Atlanta', '30330': 'Atlanta', '30331': 'Atlanta', '30336': 'Atlanta',
+    '30337': 'Atlanta', '30344': 'Atlanta', '30349': 'Atlanta', '30354': 'Atlanta', '30386': 'Atlanta',
+    '30506': 'Gainesville', '30510': 'Alto', '30527': 'Clermont', '30533': 'Dahlonega', '30534': 'Dawsonville',
+    '30543': 'Gillsville', '30547': 'Homer', '30549': 'Jefferson', '30554': 'Lula', '30558': 'Maysville',
+    '30564': 'Murrayville', '30567': 'Pendergrass', '30575': 'Talmo', '30596': 'Alto', '30597': 'Dahlonega',
+    '30620': 'Bethlehem', '30622': 'Bogart', '30641': 'Good Hope', '30645': 'High Shoals', '30655': 'Monroe',
+    '30656': 'Monroe', '30666': 'Statham', '30680': 'Winder', '39901': 'Atlanta',
+  },
   areaZips: zipsByTown({
     Acworth: [30101, 30102],
     Alpharetta: [30004, 30005, 30009, 30023],

@@ -272,8 +272,15 @@ describe('behavior', () => {
     assert.match(await tab.locator('#rq-zip-note').textContent(), /Cumming is in our area/);
     await tab.fill('#rq-zip', '30114');
     assert.match(await tab.locator('#rq-zip-note').textContent(), /Canton is in our area/, 'ZIPs inside Victor\'s outline');
+    await tab.fill('#rq-zip', '30120');
+    assert.match(await tab.locator('#rq-zip-note').textContent(), /near the edge of our area/, 'ZIPs just outside the outline get "we\'ll confirm"');
     await tab.fill('#rq-zip', '30601');
-    assert.match(await tab.locator('#rq-zip-note').textContent(), /confirm we cover/, 'other ZIPs are never turned away');
+    assert.match(await tab.locator('#rq-zip-note').textContent(), /looks outside our service area. You can still send this/, 'ZIPs farther out get a heads-up, never a no');
+    assert.ok(await tab.locator('#rq-zip.is-warn').count(), 'the ZIP field turns amber');
+    assert.ok(await tab.locator('#rq-zip-note .aha-zip-note__icon').isVisible(), 'the heads-up has a warning icon');
+    await tab.fill('#rq-zip', '30114');
+    assert.equal(await tab.locator('#rq-zip.is-warn').count(), 0, 'amber clears for a ZIP in the area');
+    await tab.fill('#rq-zip', '30601');
     await next.click();
     await next.click();
     assert.ok(await tab.locator('#rq-name-error').isVisible());

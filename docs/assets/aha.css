@@ -1188,6 +1188,13 @@ html.aha-request-open { overflow: hidden; }
 .aha-request__urgent .aha-icon { flex: none; width: 22px; height: 22px; margin-top: 2px; color: #8a5a00; }
 .aha-request__urgent a { font-weight: 700; color: var(--aha-ink); text-underline-offset: 3px; }
 .aha-request .aha-field__help.is-good { font-weight: 600; color: var(--aha-success); }
+/* ZIP farther out: an amber heads-up, not an error (Figma field State=Warning). */
+.aha-zip-note { display: flex; align-items: flex-start; gap: 8px; }
+.aha-zip-note__icon { display: none; flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.aha-request .aha-field__help.is-warn { font-weight: 600; color: #735100; } /* warning text, 7.2:1 on white */
+.aha-request .aha-field__help.is-warn .aha-zip-note__icon { display: block; color: #906600; }
+.aha-request .aha-field input.is-warn { border-color: #906600; } /* warning border, 5.1:1 */
+.aha-request .aha-field input.is-warn:focus-visible { outline-color: #906600; }
 .aha-request__note,
 .aha-request__consent { font-size: 15px; color: var(--aha-muted); }
 .aha-request__trust { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--aha-muted); }

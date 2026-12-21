@@ -234,6 +234,7 @@
     const talk = $('[data-rq-talk]', dialog);
     const talkDefault = talk.innerHTML;
     const zips = JSON.parse(dialog.dataset.zips || '{}');
+    const nearZips = JSON.parse(dialog.dataset.near || '{}');
     const defaults = JSON.parse(dialog.dataset.defaults || '{}');
     const nextLabels = { 1: 'Next: your system', 2: 'Next: your home', 3: 'Next: how to reach you', 4: 'Request service' };
     let current = 1;
@@ -315,21 +316,36 @@
       if (event.target.name === 'method') $('#rq-consent', dialog).hidden = event.target.value !== 'text';
     });
 
-    /* The ZIP says "Good news" for the service area. Others are never turned away. */
+    /*
+     * Three answers for the ZIP (Dan, December 21): "Good news" in the area, "we'll confirm"
+     * near the edge, and an amber heads-up farther out. Nobody is turned away.
+     */
     const zipNote = $('#rq-zip-note', dialog);
+    const zipText = $('[data-zip-text]', zipNote);
+    const zipArea = (zip) => (zips[zip] ? 'in' : nearZips[zip] ? 'near' : 'out');
+    const setZipNote = (text, kind) => {
+      zipText.textContent = text;
+      zipNote.classList.toggle('is-good', kind === 'in');
+      zipNote.classList.toggle('is-warn', kind === 'out');
+      field('zip').classList.toggle('is-warn', kind === 'out');
+    };
     field('zip').addEventListener('input', (event) => {
       const zip = event.target.value.replace(/\D/g, '').slice(0, 5);
       event.target.value = zip;
       if (zip.length < 5) {
-        zipNote.textContent = '';
-        zipNote.classList.remove('is-good');
+        setZipNote('', null);
         return;
       }
       mark(event.target, 'rq-zip-error', true);
-      zipNote.textContent = zips[zip]
-        ? `Good news, ${zips[zip]} is in our area.`
-        : 'Thanks. We\u2019ll confirm we cover that ZIP when we reach out.';
-      zipNote.classList.toggle('is-good', !!zips[zip]);
+      const kind = zipArea(zip);
+      setZipNote(
+        {
+          in: `Good news, ${zips[zip]} is in our area.`,
+          near: 'Thanks. That\u2019s near the edge of our area, so we\u2019ll confirm when we reach out.',
+          out: 'Heads up, that ZIP looks outside our service area. You can still send this, and we\u2019ll call or text to talk it through.',
+        }[kind],
+        kind,
+      );
     });
 
     function isOpenNow() {
@@ -337,7 +353,8 @@
       const day = parts.find((p) => p.type === 'weekday').value;
       const hour = Number(parts.find((p) => p.type === 'hour').value);
       if (day === 'Sun') return false;
-      if (day === 'Sat') return hour >= 10 && hour < 14;
+      // Saturday is emergencies only, so a request sent then gets "as soon as we open".
+      if (day === 'Sat') return false;
       return hour >= 8 && hour < 17;
     }
 
@@ -347,6 +364,7 @@
         system: labelOf('system'),
         running: labelOf('running'),
         zip: value('zip'),
+        area: { in: 'in our area', near: 'near the edge', out: 'outside our area' }[zipArea(value('zip'))],
         when: labelOf('when'),
         time: labelOf('time'),
         name: value('name'),
@@ -401,7 +419,7 @@
       if (current === 'sent') {
         form.reset();
         $('#rq-consent', dialog).hidden = true;
-        zipNote.textContent = '';
+        setZipNote('', null);
         current = 1;
       }
       const page = (location.pathname.split('/').pop() || 'index').replace('.html', '');
