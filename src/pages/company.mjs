@@ -174,7 +174,7 @@ export function contact() {
           // Victor's answers via Dan, December 21, 2026.
           ['What about after hours and Sundays?', 'We don&rsquo;t take emergency calls after 5 on weekdays or on Sundays. Call or text, and we&rsquo;ll get you on the schedule for the next business day. Saturday 10 to 2 is for emergencies, with a $200 visit.'],
           ['How soon can you come out?', 'Usually the same day or the next day. Call or text, and we&rsquo;ll give you the first opening.'],
-          ['Is there a charge for the visit?', 'Yes, $100 for us to come out and find the problem, or $200 for a Saturday emergency visit. We tell you what we found and the price before any work starts. If you go ahead with the repair, the $100 goes toward it. If not, you just pay the $100.'],
+          ['Is there a charge for the visit?', 'Yes, $100 for us to come out and find the problem, or $200 for a Saturday emergency visit. We tell you what we found and the price before any work starts. If you go ahead with the repair, the visit fee goes toward it, on Saturdays too. If not, you just pay for the visit.'],
           ['Do you work on heat pumps and furnaces?', 'Yes, both. <a href="heat-pump-repair.html">Heat pump repair</a> and <a href="furnace-repair.html">furnace repair</a>.'],
         ]),
       ),
