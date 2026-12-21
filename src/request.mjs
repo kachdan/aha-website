@@ -94,19 +94,19 @@ function stepFour(h) {
       field('email', 'Email <span class="aha-field__req">(optional)</span>', '<input id="rq-email" name="email" type="email" autocomplete="email" aria-describedby="rq-email-help rq-email-error">', 'For a copy of your request.'),
       '<fieldset class="aha-request__group"><legend class="aha-request__legend">Best way to reach you</legend>',
       `<div class="aha-request__tiles aha-request__tiles--2">${tile('method', { id: 'call', icon: 'phone', label: 'Call me' })}${tile('method', { id: 'text', icon: 'message-square', label: 'Text me' })}</div>`,
-      '<p class="aha-request__consent" id="rq-consent" hidden>By choosing text, you agree we can text you about this request. Message and data rates may apply. Reply STOP to opt out.</p>',
+      '<p class="aha-request__consent" id="rq-consent" hidden>By choosing text, you agree Alternative Heating &amp; Air can text you about this request and your service. How often depends on your service. Message and data rates may apply. Reply STOP to opt out, or HELP for help.</p>',
       '</fieldset>',
       '<div class="aha-field"><label for="rq-notes">Anything else we should know? <span class="aha-field__req">(optional)</span></label><textarea id="rq-notes" name="notes" rows="3" aria-describedby="rq-notes-help"></textarea><p class="aha-field__help" id="rq-notes-help">A gate code, pets, or when it started.</p></div>',
-      `<p class="aha-request__trust">${icon('users')}<span>Locally owned. Victor and the crew, since ${business.since}. We only use this to reach you about your request.</span></p>`,
+      `<p class="aha-request__trust">${icon('users')}<span>Locally owned. Victor and the crew, since ${business.since}. We only use this to take care of your request and your service.</span></p>`,
     ),
   );
 }
 
 function sent(h) {
   const next = [
-    ['We call or text you <span data-rq-when>' + request.promise + '</span>', `During business hours, ${business.hours.short}. After hours, as soon as we open.`],
+    ['We call or text you <span data-rq-when>' + request.promise + '</span>', `During business hours, ${business.hours.weekdays}. After hours and on weekends, as soon as we open. Emergency on a Saturday? Call us.`],
     ['We set a time together', 'We confirm an arrival window that works for you.'],
-    ['A tech comes out', 'Victor or one of the crew, in the window you picked.'],
+    ['A tech comes out', 'Victor or one of the crew, in the arrival window we set together.'],
   ];
   return `<div class="aha-request__step aha-request__sent" data-step="sent" hidden>${join(
     icon('circle-check', 'aha-request__sent-icon'),

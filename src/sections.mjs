@@ -110,7 +110,7 @@ export function reviewWall({ label = 'More reviews', heading = 'In their words',
     join(
       '<div class="aha-reviews__top">',
       `<div>${eyebrow(label)}<h2>${heading}</h2></div>`,
-      `<p class="aha-rating"><b>${business.rating.score}</b>${stars(`Rated ${business.rating.score} out of 5`)}<span>on ${business.rating.source}</span></p>`,
+      `<p class="aha-rating"><b>${business.rating.score}</b>${stars(`Rated ${business.rating.score} out of 5`)}<span>on ${business.rating.source}, from more than 300 reviews</span></p>`,
       '</div>',
       '<div class="aha-reviews__grid">',
       `<figure class="aha-review-feature"><span class="aha-review-feature__mark" aria-hidden="true">&ldquo;</span><blockquote><p>${leadQuote}</p></blockquote><figcaption>${avatar(leadName)}<span><b>${leadName}</b>${stars()}</span></figcaption></figure>`,
@@ -130,7 +130,7 @@ export function reviewWall({ label = 'More reviews', heading = 'In their words',
 
 const planPerks = [
   ['calendar-check', 'Two tune-ups', 'We check the system before the weather turns, hot or cold.'],
-  ['credit-card', '10% off service calls', 'On future service calls while you&rsquo;re on the plan.'],
+  ['credit-card', '10% off repair service calls', 'Doesn&rsquo;t apply to new system installs or to your plan&rsquo;s own tune-up visits.'],
   ['clock', 'Priority service', 'Plan members move up the list.'],
 ];
 
@@ -144,7 +144,7 @@ export const planBand = ({ tone = 'dark' } = {}) =>
       `<div class="aha-grid aha-grid--3 aha-perks">${planPerks
         .map(([iconName, title, text]) => `<div><span class="aha-tile">${icon(iconName)}</span><h3>${title}</h3><p>${text}</p></div>`)
         .join('')}</div>`,
-      button('Ask about a plan', 'maintenance-plan.html'),
+      button('See the maintenance plan', 'maintenance-plan.html'),
     ),
     { tone, className: tone === 'dark' ? 'aha-plan' : 'aha-plan aha-plan--light', id: 'plan' },
   );

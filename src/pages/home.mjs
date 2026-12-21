@@ -20,7 +20,7 @@ const symptoms = [
       'The air filter isn&rsquo;t clogged. If it&rsquo;s gray and fuzzy, swap it.',
       'The breaker hasn&rsquo;t tripped. If it trips again, leave it off and call us.',
     ],
-    warning: 'Smell gas? Leave the house first, then call 911 or your gas company.',
+    warning: 'Smell gas, or a carbon monoxide alarm is going off? Get everyone out first, then call 911 or your gas company.',
     next: 'More help: <a href="furnace-repair.html">furnace repair</a>, <a href="ac-repair.html">AC repair</a> and <a href="heat-pump-repair.html">heat pump repair</a>.',
   },
   {
@@ -54,7 +54,7 @@ const symptoms = [
       'Check for ice on the copper lines. A clogged filter can freeze them.',
       'Wipe up the water, and keep it away from outlets and the unit&rsquo;s wiring.',
     ],
-    next: 'Most leaks come from a clogged drain line or a frozen coil. Both are quick fixes when caught early. More on <a href="ac-repair.html">AC repair</a>.',
+    next: 'Most leaks come from a clogged drain line or a frozen coil. Both are easier to fix when caught early. More on <a href="ac-repair.html">AC repair</a>.',
   },
   {
     id: 'bill',
@@ -65,7 +65,7 @@ const symptoms = [
       'The thermostat schedule still fits when you&rsquo;re home.',
       'The outdoor unit isn&rsquo;t blocked by leaves, grass or bushes.',
     ],
-    next: 'Same settings, higher bill, year after year? A tune-up shows where the energy is going.',
+    next: 'Same settings, higher bill, year after year? A tune-up can catch a dirty coil or a worn part that makes the system work harder.',
   },
   {
     id: 'tuneup',
@@ -76,7 +76,7 @@ const symptoms = [
       'Change the filter in between. If it&rsquo;s gray and fuzzy, it&rsquo;s time.',
       'Keep the outdoor unit clear of leaves and grass.',
     ],
-    next: 'The <a href="maintenance-plan.html">maintenance plan</a> covers both tune-ups, plus 10% off service calls.',
+    next: 'The <a href="maintenance-plan.html">maintenance plan</a> covers both tune-ups, plus 10% off repair service calls.',
   },
 ];
 
@@ -108,7 +108,7 @@ export function home() {
   const body = join(
     // Hero with the symptom picker
     `<section class="aha-section aha-section--dark aha-home-hero"><div class="aha-home-hero__photo" aria-hidden="true"></div><div class="aha-container">`,
-    `<div class="aha-home-hero__intro">${eyebrow('Heating and cooling around Atlanta')}<h1>What&rsquo;s your system doing?</h1><p class="aha-lead">Tap what sounds right. We&rsquo;ll tell you what to check first, and when to call.</p>${callButton()}${trustLine()}</div>`,
+    `<div class="aha-home-hero__intro">${eyebrow('Heating and cooling in north metro Atlanta')}<h1>What&rsquo;s your system doing?</h1><p class="aha-lead">Tap what sounds right. We&rsquo;ll tell you what to check first, and when to call.</p>${callButton()}${trustLine()}</div>`,
     picker(),
     '</div></section>',
     // The answer
@@ -140,7 +140,7 @@ export function home() {
   return {
     href: 'index.html',
     title: 'Home',
-    description: 'Heating and cooling repair, new systems and maintenance north of Atlanta since 2002. Tell us what your system is doing and we\u2019ll help.',
+    description: 'Heating and cooling repair, new systems and maintenance in north metro Atlanta since 2002. Tell us what your system is doing and we\u2019ll help.',
     section: 'Home',
     body,
   };

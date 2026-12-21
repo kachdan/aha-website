@@ -3,7 +3,7 @@
  */
 import { business, links, request } from '../site.mjs';
 import { requestInline } from '../request.mjs';
-import { button, callButton, callout, checklist, ctaBand, eyebrow, faq, featureCards, hero, icon, join, link, related, section, steps } from '../html.mjs';
+import { callButton, checklist, ctaBand, eyebrow, faq, featureCards, hero, icon, join, link, related, requestButton, section, steps } from '../html.mjs';
 import { reviewWall, serviceArea } from '../sections.mjs';
 
 /* ---------- About ---------- */
@@ -18,7 +18,7 @@ export function about() {
     hero({
       eyebrow: 'About',
       title: `Locally owned since ${business.since}`,
-      lead: 'Victor and the crew take care of homes north of Atlanta. Honest diagnosis, fair pricing, and we won&rsquo;t talk you into equipment you don&rsquo;t need.',
+      lead: 'Victor and the crew take care of homes across north metro Atlanta. Honest diagnosis, fair pricing, and we won&rsquo;t talk you into equipment you don&rsquo;t need.',
       actions: callButton(),
     }),
     section(
@@ -34,7 +34,7 @@ export function about() {
       `<h2>How we work</h2>${featureCards([
         ['badge-check', 'Honest diagnosis', 'We find the real cause and show you what we found.'],
         ['credit-card', 'Fair pricing', 'You get the price and your options before we fix anything.'],
-        ['file-text', 'Second opinions welcome', 'Got a big quote from somebody else? Send it over.'],
+        ['file-text', 'Second opinions welcome', 'Got a big quote from somebody else? Text us a photo of it.'],
         ['shield-check', 'No upselling', 'We won&rsquo;t talk you into equipment you don&rsquo;t need.'],
       ])}`,
       { className: 'aha-section--flush-top' },
@@ -59,7 +59,7 @@ export function reviews() {
     hero({
       eyebrow: 'Reviews',
       title: 'What customers say',
-      lead: `Rated ${business.rating.score} on Google, from more than 300 reviews by homeowners and property managers around Atlanta.`,
+      lead: `Rated ${business.rating.score} on Google, from more than 300 reviews by homeowners and property managers across north metro Atlanta.`,
       actions: callButton(),
     }),
     section(
@@ -72,7 +72,7 @@ export function reviews() {
   return {
     href: 'reviews.html',
     title: 'Reviews',
-    description: 'Rated 5.0 on Google by homeowners and property managers around Atlanta. Read what customers say about Alternative Heating & Air.',
+    description: 'Rated 5.0 on Google, from more than 300 reviews by homeowners and property managers in north metro Atlanta. Read what they say.',
     section: 'Reviews',
     body,
   };
@@ -85,44 +85,42 @@ export function financing() {
     hero({
       eyebrow: 'Financing',
       title: 'Financing for repairs and new systems',
-      lead: 'Pay over time through an outside financing company. Get your price from us first, then apply online.',
-      actions: button('Apply for financing', links.financing, { external: true }) + callButton('secondary'),
+      lead: 'Pay over time with Wisetack. Get your price from us first, then apply from your phone.',
+      actions: callButton() + requestButton(),
     }),
     section(
-      `<h2>Why people use it</h2>${featureCards([
-        ['badge-check', 'Most credit levels', 'Plans are available for most levels of credit.'],
-        ['file-text', 'Different loan types', 'So you can find a payment that fits.'],
-        ['clock', 'Quick answers', 'In most cases, applications are reviewed in seconds.'],
-        ['wrench', 'Fix it now', 'Don&rsquo;t wait out a broken system because of the timing.'],
+      `<h2>What to know</h2>${featureCards([
+        ['badge-check', 'Check with no credit hit', 'Checking your options won&rsquo;t affect your credit score.'],
+        ['file-text', 'Apply from your phone', 'You get a text from Wisetack with a secure link. The application takes about a minute.'],
+        ['clock', 'Fix it now', 'Don&rsquo;t wait out a broken system because of the timing.'],
+        ['wrench', 'Repairs count too', 'Jobs from $500 to $65,000 can qualify, from a repair to a whole new system.'],
       ])}`,
       { tone: 'wash' },
     ),
     section(
-      `<div class="aha-split aha-split--center"><div><h2>Before you apply</h2>${checklist([
-        'We look at the system and find the problem',
-        'You get the options and the price',
-        'You decide if financing makes sense',
-        'Then you apply online with our partner',
-      ])}</div>${callout({ kind: 'info', title: 'No surprises', text: 'You know the price before you apply, so you know exactly what you&rsquo;re financing.' })}</div>`,
-    ),
-    section(
-      `<h2>What happens when you call</h2>${steps([
+      `<h2>How it works</h2>${steps([
         ['Call or text', 'Tell us what&rsquo;s going on. We&rsquo;ll find a time.'],
-        ['Get your price', 'We look at the system and give you the options and the price.'],
-        ['Apply and pick a plan', 'Apply online, choose a monthly payment, and we schedule the work.'],
+        ['Get your price', 'We look at the system and give you the options and the price before any work starts. You decide if financing makes sense.'],
+        ['Apply from your phone, if you want', 'You get a text from Wisetack with a secure link. Pick the option that fits, and we schedule the work.'],
       ])}`,
       { tone: 'blue' },
     ),
     section(
       join(
         '<h2>Questions about financing</h2>',
+        // Wisetack asks merchants to stick to its approved wording: no rates, terms or monthly amounts here.
         faq([
-          ['Who is the financing company?', 'We work with Payzer, an outside financing company. The application goes straight to them.'],
-          ['Can I finance a repair, or only a new system?', ''],
-          ['Does applying affect my credit?', ''],
-          ['Can I pay it off early?', ''],
+          ['Who is the financing company?', 'Wisetack. It&rsquo;s built into the system we use for estimates and invoices. Your application goes to Wisetack and its lending partners, not to us.'],
+          ['Can I finance a repair, or only a new system?', 'Both. Jobs from $500 to $65,000 can qualify.'],
+          ['Does checking my options affect my credit?', 'No. Wisetack uses a soft credit check, so checking your options won&rsquo;t affect your credit score. If you accept a loan, it can show on your credit like any loan.'],
+          ['Am I locked in once I check?', 'No. Looking at your options doesn&rsquo;t commit you to anything. You can still pay another way, or decide not to do the work.'],
+          ['What does it cost?', 'It depends on the price, the plan you pick and your credit. Wisetack shows you the full terms before you accept anything. There are no origination fees, no late fees and no fee for paying early.'],
+          ['How do I apply?', 'Ask when we give you the price. You&rsquo;ll get a text from Wisetack with a secure link. The option also shows on your estimate and invoice.'],
+          ['How do I know the text is real?', 'It comes from Wisetack, and only after you ask us for it. If you get one you didn&rsquo;t expect, call us before you tap it.'],
+          ['Can someone other than the homeowner apply?', 'Yes. Anyone tied to the job can apply, not only the homeowner.'],
         ]),
-        '<p class="aha-fine-print">Financing is offered through a third party and is subject to credit approval. Terms vary.</p>',
+        // Wisetack's required disclosure, word for word.
+        `<p class="aha-fine-print">All financing is subject to credit approval. Your terms may vary. Payment options through Wisetack are provided by our lending partners. See additional terms at ${link('wisetack.com/faqs', links.wisetackTerms, { external: true })}.</p>`,
       ),
     ),
     related([['Maintenance plan', 'maintenance-plan.html'], ['AC repair', 'ac-repair.html'], ['New heating and cooling systems', 'new-systems.html']]),
@@ -131,7 +129,7 @@ export function financing() {
   return {
     href: 'financing.html',
     title: 'Financing',
-    description: 'Pay for heating and cooling repairs or a new system over time. Get your price from us first, then apply online with our financing partner.',
+    description: 'Pay for heating and cooling repairs or a new system over time with Wisetack. Get your price from us first, then apply from your phone.',
     section: 'Financing',
     body,
   };
@@ -146,7 +144,7 @@ export function contact() {
     hero({
       eyebrow: 'Contact',
       title: 'Call or text, and talk to a real person',
-      lead: `${hours.short}. Or request service below, and we&rsquo;ll call or text you ${request.promise}.`,
+      lead: `${hours.short}. Or request service below, and we&rsquo;ll call or text you ${request.promise} during business hours, or as soon as we open.`,
       actions: callButton(),
     }),
     section(
@@ -168,8 +166,8 @@ export function contact() {
         '<h2>Questions we hear a lot</h2>',
         faq([
           ['What areas do you cover?', `Most of north metro Atlanta. That&rsquo;s ${business.serviceCounties}, plus south Hall and the city of Atlanta, from Canton and Marietta to Gainesville, Lawrenceville and Decatur. We&rsquo;re based in ${business.address.city}. If you&rsquo;re close, call and ask.`],
-          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups a year, 10% off future service calls, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
-          ['Do you offer financing?', 'Yes, through an outside financing company. <a href="financing.html">More on financing</a>'],
+          ['What&rsquo;s in the maintenance plan?', 'Two tune-ups every 12 months, 10% off repair service calls, and priority service. <a href="maintenance-plan.html">More on the plan</a>'],
+          ['Do you offer financing?', 'Yes, for repairs and new systems from $500. <a href="financing.html">More on financing</a>'],
           ['When are you open?', business.hours.sentence],
           ['Do you work on heat pumps and furnaces?', 'Yes, both. <a href="heat-pump-repair.html">Heat pump repair</a> and <a href="furnace-repair.html">furnace repair</a>.'],
         ]),
@@ -181,7 +179,7 @@ export function contact() {
   return {
     href: 'contact.html',
     title: 'Contact',
-    description: 'Call or text 404.732.6500 and talk to a real person, Monday to Friday 8 to 5 and Saturday 10 to 2. Or request service online in 4 quick steps.',
+    description: 'Call or text 404.732.6500 and talk to a real person, Monday to Friday 8 to 5, Saturday for emergencies. Or request service online in 4 quick steps.',
     section: 'Contact',
     body,
   };

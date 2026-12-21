@@ -40,7 +40,7 @@ const groups = [
     subtitle: 'When the temperature is fine but the air isn&rsquo;t',
     text: 'Too dry in winter, sticky in summer, or dusty all year. There&rsquo;s usually a fix.',
     links: [],
-    work: ['Whole-home humidifiers and dehumidifiers', 'Air purifiers that sit inside the ductwork', 'Thermostats, any brand'],
+    work: ['Whole-home humidifiers and dehumidifiers', 'Air purifiers that sit inside the ductwork', 'Thermostats'],
   },
 ];
 
@@ -54,7 +54,7 @@ export function services() {
     hero({
       eyebrow: 'Services',
       title: 'Heating and cooling, start to finish',
-      lead: 'Repairs, new systems and upkeep for homes around Atlanta. Pick a section, or just call.',
+      lead: 'Repairs, new systems and upkeep for homes across north metro Atlanta. Pick a section, or just call.',
       actions: callButton(),
     }),
     tabs(),

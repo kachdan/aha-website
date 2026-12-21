@@ -47,8 +47,8 @@ const contactMenu = () =>
     '<details class="aha-contact-menu">',
     `<summary class="aha-btn aha-btn--primary aha-btn--small aha-glow">Contact${icon('chevron-down')}</summary>`,
     '<div class="aha-contact-menu__panel">',
-    `<a class="aha-contact-menu__item" href="${business.phone.href}"><span class="aha-tile aha-tile--soft">${icon('phone')}</span><span><b>Call or text ${business.phone.display}</b><span>${business.hours.short}</span></span></a>`,
-    `<a class="aha-contact-menu__item" href="contact.html#request" data-aha-request><span class="aha-tile aha-tile--soft">${icon('file-text')}</span><span><b>Request service</b><span>4 quick questions. We call or text you ${request.promise}.</span></span></a>`,
+    `<a class="aha-contact-menu__item" href="${business.phone.href}"><span class="aha-tile aha-tile--soft">${icon('phone')}</span><span><b>Call or text ${business.phone.display}</b><span>${business.hours.compact}</span></span></a>`,
+    `<a class="aha-contact-menu__item" href="contact.html#request" data-aha-request><span class="aha-tile aha-tile--soft">${icon('file-text')}</span><span><b>Request service</b><span>4 quick steps. We call or text ${request.promise} during business hours.</span></span></a>`,
     '</div>',
     '</details>',
   );
@@ -160,7 +160,7 @@ const notFoundBase = () =>
  */
 export function renderPage({ title, description, section, href, body, bodyClass = '' }) {
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
-  const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling north of Atlanta` : `${title} | ${business.name}`;
+  const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling in Cumming and north metro Atlanta` : `${title} | ${business.name}`;
   const main = `<main id="main">${body}</main>`;
   const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + (body.includes('aha-request--inline') ? '' : requestDialog());
   // The sprite is built last, once every icon on the page has been used.

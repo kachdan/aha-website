@@ -29,10 +29,13 @@ export const business = {
     postalCode: '30041',
   },
   hours: {
-    short: 'Monday to Friday 8 to 5, Saturday 10 to 2',
-    compact: 'Mon to Fri 8 to 5, Sat 10 to 2',
-    sentence: 'Monday to Friday 8 to 5, and Saturday 10 to 2.',
-    lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, 10 AM to 2 PM'],
+    // Saturday is for emergencies only, at emergency rates (Victor, via Dan, December 21, 2026).
+    // The structured data below keeps Saturday 10 to 2 so it matches the Google listing.
+    short: 'Monday to Friday 8 to 5. Saturday, emergencies only, 10 to 2. Emergency rates apply',
+    weekdays: 'Monday to Friday 8 to 5',
+    compact: 'Mon to Fri 8 to 5, Sat emergencies only',
+    sentence: 'Monday to Friday, 8 to 5. Saturday, emergencies only, 10 to 2. Emergency rates apply.',
+    lines: ['Mon to Fri, 8 AM to 5 PM', 'Sat, emergencies only', '10 AM to 2 PM, emergency rates'],
   },
   /** Victor's service area (call on December 20, 2026). Towns in the order the site lists them. */
   serviceCounties: 'Cherokee, Cobb, Forsyth, north Fulton, Gwinnett and DeKalb',
@@ -76,7 +79,7 @@ export const request = {
   ],
   running: ['Yes, but not working right', 'No, it won&rsquo;t turn on', 'Not sure'],
   when: ['As soon as possible', 'This week', 'I&rsquo;m flexible'],
-  timeOfDay: ['Morning', 'Afternoon', 'Saturday'],
+  timeOfDay: ['Morning', 'Afternoon', 'Any time'],
   /**
    * ZIP codes inside Victor's service area outline, so the pop-up can say
    * "Good news". Built from the ZIP centroids inside the outline, plus a few
@@ -152,9 +155,9 @@ export const request = {
 
 /** Outside links. Each one opens in a new tab and gets the external-link icon. */
 export const links = {
-  googleReviews: 'https://www.google.com/search?q=Alternative+Heating+%26+Air+Cumming+GA+reviews',
+  googleReviews: 'https://www.google.com/maps?cid=13488072117371241787',
   leaveReview: 'https://g.page/r/CTuFw7wgQi-7EBM/review',
-  financing: 'https://www.payzer.com/index.php/Account/FinancingOptions/b/5870',
+  wisetackTerms: 'https://www.wisetack.com/faqs',
   map: 'https://www.google.com/maps/search/?api=1&query=1040+Haw+Creek+Drive+Cumming+GA+30041',
   naturalEarth: 'https://www.naturalearthdata.com/',
   facebook: 'https://www.facebook.com/alternativeheatingairga',
