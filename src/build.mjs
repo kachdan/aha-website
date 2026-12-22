@@ -108,7 +108,7 @@ writeFileSync(
     `ORG:${business.legalName}`,
     `TEL;TYPE=WORK,VOICE:+1${phone.href.replace(/\D/g, '')}`,
     `EMAIL;TYPE=WORK:${email}`,
-    `ADR;TYPE=WORK:;;${address.street};${address.city};${address.region};${address.postalCode};USA`,
+    `ADR;TYPE=WORK:;;;${address.city};${address.region};;USA`,
     'URL:https://alternativeheatingair.com',
     'END:VCARD',
     '',

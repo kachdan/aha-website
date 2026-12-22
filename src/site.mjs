@@ -26,11 +26,12 @@ export const business = {
     href: 'tel:4047326500',
   },
   email: 'service@alternativeheatingair.com',
+  // No street address on the site (Dan, December 22, 2026). The shop is in Cumming, but the business
+  // stays on its UPS mailbox address for now, and the Google listing shows only the service area.
+  // The Facebook page shows no address either.
   address: {
-    street: '1040 Haw Creek Drive',
     city: 'Cumming',
     region: 'GA',
-    postalCode: '30041',
   },
   hours: {
     // Saturday is for emergencies only, with a $200 visit (Victor, via Dan, December 21, 2026; OK to show).
@@ -187,7 +188,6 @@ export const links = {
   googleReviews: 'https://www.google.com/maps?cid=13488072117371241787',
   leaveReview: 'https://g.page/r/CTuFw7wgQi-7EBM/review',
   wisetackTerms: 'https://www.wisetack.com/faqs',
-  map: 'https://www.google.com/maps/search/?api=1&query=1040+Haw+Creek+Drive+Cumming+GA+30041',
   naturalEarth: 'https://www.naturalearthdata.com/',
   facebook: 'https://www.facebook.com/alternativeheatingairga',
 };

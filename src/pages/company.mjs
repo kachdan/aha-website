@@ -155,7 +155,7 @@ export function contact() {
         '<div><h2>Get in touch</h2><ul class="aha-ways">',
         way('phone', 'Call or text', `<a href="${phone.href}">${phone.display}</a>`),
         way('mail', 'Email', `<a href="mailto:${email}">${email}</a>`),
-        way('map-pin', 'Shop', link(`${address.street}, ${address.city}, ${address.region} ${address.postalCode}`, links.map, { external: true })),
+        way('map-pin', 'Based in', `<b>${address.city}, ${address.region}, serving north metro Atlanta</b>`),
         way('clock', 'Hours', `<b>${hours.lines.join('<br>')}</b>`),
         '</ul></div>',
         requestInline(),
