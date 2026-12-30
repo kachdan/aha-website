@@ -242,6 +242,10 @@
     // Stays the same when someone tries again, so the script counts the request once.
     const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     let requestId = newId();
+    let lastTry = '';
+    let sending = false;
+    // True when it finished sending after someone closed it, so they still get to see it went through.
+    let sentUnseen = false;
 
     const field = (name) => form.elements[name];
     const value = (name) => {
@@ -269,6 +273,7 @@
       footer.hidden = sent;
       back.hidden = sent || step === 1;
       if (!sent) nextLabel.textContent = nextLabels[step];
+      talk.removeAttribute('role');
       talk.innerHTML = sent ? talkDefault.replace('Rather talk?', 'Need us sooner?') : talkDefault;
       // Step 1's yellow note already gives the number, so it isn't said twice.
       talk.parentElement.hidden = step === 1;
@@ -293,14 +298,17 @@
       const group = $(`input[name="${name}"]`, form).closest('fieldset');
       return mark(group, errorId, !!$(`input[name="${name}"]:checked`, form));
     };
+    // Same rules as the Google script, so what passes here passes there.
+    const isPhone = (text) => /^1?[2-9]\d{2}[2-9]\d{6}$/.test(text.replace(/\s*(?:extension|ext\.?|x|#)\s*\d+\s*$/i, '').replace(/\D/g, ''));
+    const isEmail = (text) => text.length <= 120 && !text.includes('..') && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(text);
     const checks = {
       1: () => pickedOrMark('problem', 'rq-problem-error'),
       2: () => pickedOrMark('system', 'rq-system-error'),
       3: () => mark(field('zip'), 'rq-zip-error', /^\d{5}$/.test(value('zip'))),
       4: () => [
         mark(field('name'), 'rq-name-error', value('name') !== ''),
-        mark(field('phone'), 'rq-phone-error', /^1?\d{10}$/.test(value('phone').replace(/\D/g, ''))),
-        mark(field('email'), 'rq-email-error', value('email') === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))),
+        mark(field('phone'), 'rq-phone-error', isPhone(value('phone'))),
+        mark(field('email'), 'rq-email-error', value('email') === '' || isEmail(value('email'))),
       ],
     };
     function valid(step) {
@@ -316,8 +324,12 @@
     form.addEventListener('change', (event) => {
       const group = event.target.closest('fieldset[aria-invalid="true"]');
       if (group && event.target.checked) mark(group, group.getAttribute('aria-describedby'), true);
-      if (event.target.name === 'method') $('#rq-consent', dialog).hidden = event.target.value !== 'text';
+      if (event.target.name === 'method') syncConsent();
     });
+    function syncConsent() {
+      const method = $('input[name="method"]:checked', form);
+      $('#rq-consent', dialog).hidden = !method || method.value !== 'text';
+    }
 
     /*
      * Three answers for the ZIP (Dan, December 21): "Good news" in the area, "we'll confirm"
@@ -333,6 +345,7 @@
       field('zip').classList.toggle('is-warn', kind === 'out');
     };
     field('zip').addEventListener('input', (event) => {
+      // Takes a pasted "GA 30041" or "30041-1234" too, so the box has no maxlength.
       const zip = event.target.value.replace(/\D/g, '').slice(0, 5);
       event.target.value = zip;
       if (zip.length < 5) {
@@ -381,15 +394,27 @@
         // Hidden from people. The script marks a request that fills it as possible spam.
         extra: value('extra'),
       };
+      // Something was fixed since the last try, so it counts as new and the fix gets through.
+      const answers = JSON.stringify({ ...data, id: '' });
+      if (lastTry && lastTry !== answers) data.id = requestId = newId();
+      lastTry = answers;
       const endpoint = dialog.dataset.endpoint;
       if (endpoint) {
         // Plain text keeps it a simple request a Google script can take.
         // It answers { ok: true } once the office has the request. Anything else asks people to call.
-        const response = await fetch(endpoint, { method: 'POST', body: JSON.stringify(data), signal: AbortSignal.timeout(30000) });
-        const result = await response.json();
-        if (!result.ok) throw new Error('The request was not taken');
+        // AbortController, not AbortSignal.timeout: iPhones on iOS 15 don't have that one.
+        const giveUp = new AbortController();
+        const timer = setTimeout(() => giveUp.abort(), 30000);
+        try {
+          const response = await fetch(endpoint, { method: 'POST', body: JSON.stringify(data), signal: giveUp.signal });
+          const result = await response.json();
+          if (!result.ok) throw new Error('The request was not taken');
+        } finally {
+          clearTimeout(timer);
+        }
       }
       requestId = newId();
+      lastTry = '';
       $('[data-rq-name]', dialog).textContent = data.name ? `, ${data.name}` : '';
       $('[data-rq-when]', dialog).textContent = isOpenNow() ? dialog.dataset.promise : 'as soon as we open';
       const recap = $('[data-rq-recap]', dialog);
@@ -402,23 +427,29 @@
       );
       $('[data-rq-preview]', dialog).hidden = !!endpoint;
       track('generate_lead', { form: 'request service' });
+      sentUnseen = !inline && !dialog.open;
       show('sent');
     }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (current === 'sent' || !valid(current)) return;
+      if (sending || current === 'sent' || !valid(current)) return;
       if (current < 4) return show(current + 1);
       const button = $('.aha-request__next', dialog);
+      sending = true;
       button.disabled = true;
+      back.disabled = true;
       nextLabel.textContent = 'Sending your request';
       try {
         await send();
       } catch {
         nextLabel.textContent = 'Try again';
+        talk.setAttribute('role', 'alert');
         talk.innerHTML = `That didn\u2019t go through. ${talkDefault.replace('Rather talk? ', '')}`;
       } finally {
+        sending = false;
         button.disabled = false;
+        back.disabled = false;
       }
     });
     back.addEventListener('click', () => current > 1 && show(current - 1));
@@ -428,12 +459,16 @@
       // From the Contact menu, focus goes back to its button, since the menu closes.
       const menu = trigger && trigger.closest('.aha-contact-menu');
       opener = menu ? $('summary', menu) : trigger;
-      if (current === 'sent') {
+      if (current === 'sent' && !sentUnseen) {
         form.reset();
         $('#rq-consent', dialog).hidden = true;
         setZipNote('', null);
         current = 1;
       }
+      sentUnseen = false;
+      // The browser can put old answers back after someone leaves the page and returns.
+      syncConsent();
+      if (value('zip')) field('zip').dispatchEvent(new Event('input'));
       const page = (location.pathname.split('/').pop() || 'index').replace('.html', '');
       const preset = Object.assign({}, defaults[page]);
       const picked = $('.aha-picker__option[aria-pressed="true"]');
@@ -458,8 +493,13 @@
       });
       $('[data-rq-close]', dialog).addEventListener('click', () => dialog.close());
       // A click on the dimmed page around it closes it too.
+      // The press has to start out there too, so selecting text and letting go outside doesn't.
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (event) => {
+        pressedOutside = event.target === dialog;
+      });
       dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog && pressedOutside) dialog.close();
       });
     }
     document.addEventListener('click', (event) => {

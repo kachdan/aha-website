@@ -29,6 +29,19 @@ var FIELDS = {
 };
 var COLUMNS = ['Received', 'Status', 'Name', 'Phone', 'Best way', 'Email', 'Problem', 'System', 'Running', 'ZIP', 'Town', 'Area', 'When', 'Best time', 'Notes', 'Came from', 'Request ID'];
 
+/** The answers the form offers. Anything else didn't come from our form. Keep in step with src/site.mjs. */
+var ANSWERS = {
+  problem: ['Stopped working', 'Uneven rooms', 'Strange noise', 'Leaking water', 'High power bill', 'Tune-up time', 'Something else'],
+  system: ['Heating', 'Cooling', 'Ductless mini split', 'Not sure'],
+  running: ['Yes, but not working right', 'No, it won\u2019t turn on', 'Not sure'],
+  when: ['As soon as possible', 'This week', 'I\u2019m flexible'],
+  time: ['Morning', 'Afternoon', 'Any time'],
+  method: ['Call me', 'Text me'],
+  area: ['in our area', 'near the edge', 'outside our area']
+};
+/** Most customer copies we send in an hour, all addresses together. Office alerts have no limit. */
+var COPIES_PER_HOUR = 30;
+
 /** The website sends requests here. */
 function doPost(e) {
   try {
@@ -50,7 +63,7 @@ function reply(result) {
 
 function handle(raw) {
   var r = clean(raw);
-  if (!r.name || !/^1?\d{10}$/.test(digits(r.phone)) || !/^\d{5}$/.test(r.zip)) return { ok: false };
+  if (!r.name || !/^1?[2-9]\d{2}[2-9]\d{6}$/.test(digits(r.phone)) || !/^\d{5}$/.test(r.zip)) return { ok: false };
 
   // The same request sent twice (a retry on a slow phone) counts once.
   var cache = CacheService.getScriptCache();
@@ -85,25 +98,28 @@ function attempt(work) {
 function clean(raw) {
   var r = {};
   Object.keys(FIELDS).forEach(function (key) {
-    var text = raw && raw[key] != null ? String(raw[key]) : '';
+    var text = raw && typeof raw[key] === 'string' ? raw[key] : '';
     text = text.replace(/\r\n?/g, '\n').replace(key === 'notes' ? /[\u0000-\u0009\u000b-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g, ' ');
     r[key] = text.trim().slice(0, FIELDS[key]);
   });
   return r;
 }
 
+/** The number itself, without an extension. */
 function digits(text) {
-  return String(text).replace(/\D/g, '');
+  return String(text).replace(/\s*(?:extension|ext\.?|x|#)\s*\d+\s*$/i, '').replace(/\D/g, '');
 }
 
 /** One address only: no commas or semicolons, so it can't become a mailing list. */
 function isEmail(text) {
-  return /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(text);
+  return text.indexOf('..') < 0 && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(text);
 }
 
 /** The trap field is hidden from people. Links in the name or notes are how pitches look. */
 function looksLikeSpam(r) {
-  return r.extra !== '' || /https?:|www\.|\[url/i.test(r.name + ' ' + r.notes) || /[\/@]/.test(r.name);
+  var notOurs = Object.keys(ANSWERS).some(function (key) { return r[key] && ANSWERS[key].indexOf(r[key]) < 0; });
+  return notOurs || r.extra !== '' || /[^A-Za-z .'-]/.test(r.town) ||
+    /https?:|www\.|\[url/i.test(r.name + ' ' + r.notes) || /@|\w\.\w{2,}/.test(r.name);
 }
 
 /* ---------- The Sheet ---------- */
@@ -217,7 +233,7 @@ function officeHtml(r, now, spam) {
   return frame(r.name + ', ' + r.phone + ', ' + (text ? 'prefers text' : 'prefers a call') + '.',
     '<tr><td style="height:4px;line-height:4px;font-size:0;background:#c94512;">&nbsp;</td></tr>' +
     '<tr><td style="padding:24px 28px 28px;">' +
-      (spam ? '<p style="margin:0 0 16px;padding:12px 14px;background:#fff7e8;border-radius:8px;font-size:15px;line-height:21px;color:#735100;"><b>This might be spam.</b> It has a link in it, or it filled in a field people can&rsquo;t see. No copy went to the sender.</p>' : '') +
+      (spam ? '<p style="margin:0 0 16px;padding:12px 14px;background:#fff7e8;border-radius:8px;font-size:15px;line-height:21px;color:#735100;"><b>This might be spam.</b> It has a link in it, or it didn&rsquo;t come through our form the normal way. No copy went to the sender.</p>' : '') +
       '<p style="margin:0 0 14px;font-size:14px;line-height:20px;color:#474e53;"><b style="letter-spacing:1px;">NEW WEBSITE REQUEST</b><br>Sent ' + esc(sentAt(now)) + '</p>' +
       '<p style="margin:0;font-size:24px;line-height:30px;font-weight:bold;color:#2d5b76;">' + esc(r.name) + '</p>' +
       '<p style="margin:6px 0 16px;font-size:17px;line-height:26px;"><a href="tel:' + number + '" style="color:#a9370a;font-weight:bold;">' + esc(r.phone) + '</a> &nbsp;' +
@@ -237,7 +253,11 @@ function emailCustomer(r) {
   var key = 'to-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, r.email.toLowerCase()));
   var count = Number(cache.get(key) || 0);
   if (count >= 3 || MailApp.getRemainingDailyQuota() <= KEEP_FOR_OFFICE) return;
+  var hour = 'copies-' + Math.floor(Date.now() / 3600000);
+  var sent = Number(cache.get(hour) || 0);
+  if (sent >= COPIES_PER_HOUR) return;
   cache.put(key, String(count + 1), 21600);
+  cache.put(hour, String(sent + 1), 3600);
 
   MailApp.sendEmail({
     to: r.email,

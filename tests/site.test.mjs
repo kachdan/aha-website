@@ -344,6 +344,56 @@ describe('behavior', () => {
     await context.close();
   });
 
+  test('request form: old iPhones can send, and nothing gets lost along the way', async () => {
+    const { tab, context } = await open('ac-repair.html');
+    await tab.evaluate(() => { delete AbortSignal.timeout; });
+    const sent = [];
+    let answer = '{"ok":false}';
+    await tab.route('https://script.google.com/**', async (route) => {
+      sent.push(JSON.parse(route.request().postData()));
+      await new Promise((r) => setTimeout(r, 300));
+      return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: answer });
+    });
+    await tab.locator('.aha-header__request').click();
+    const next = tab.locator('.aha-request__next');
+    await tab.locator('label:has(input[value="stopped"])').click();
+    await next.click();
+    await next.click();
+    await tab.locator('#rq-zip').evaluate((el) => { el.value = 'GA 30041-1234'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    assert.equal(await tab.inputValue('#rq-zip'), '30041', 'a pasted ZIP keeps its digits');
+    await next.click();
+    await tab.fill('#rq-name', 'Maria');
+    for (const phone of ['0000000000', '123 456 7890']) {
+      await tab.fill('#rq-phone', phone);
+      await next.click();
+      assert.ok(await tab.locator('#rq-phone-error').isVisible(), phone);
+    }
+    await tab.fill('#rq-phone', '404 555 0123');
+    await tab.fill('#rq-email', 'me@gmail.com;');
+    await next.click();
+    assert.ok(await tab.locator('#rq-email-error').isVisible(), 'no email that would never get a copy');
+    await tab.fill('#rq-email', '');
+    const box = await tab.locator('#rq-notes').boundingBox();
+    await tab.mouse.move(box.x + 50, box.y + 15);
+    await tab.mouse.down();
+    await tab.mouse.move(10, box.y + 15);
+    await tab.mouse.up();
+    assert.ok(await tab.locator('#aha-request').isVisible(), 'letting go outside after selecting text keeps it open');
+    await next.click();
+    await tab.locator('[data-rq-talk][role="alert"]').waitFor();
+    await tab.fill('#rq-phone', '770 555 0199');
+    answer = '{"ok":true}';
+    await next.click();
+    assert.ok(await tab.locator('.aha-request__back').isDisabled(), 'no going back mid send');
+    await tab.keyboard.press('Escape');
+    await tab.waitForTimeout(600);
+    await tab.locator('.aha-header__request').click();
+    assert.ok(await tab.locator('#rq-title-sent').isVisible(), 'closed while sending, still told it went through');
+    assert.equal(sent.length, 2);
+    assert.notEqual(sent[0].id, sent[1].id, 'a corrected answer is not taken for a repeat');
+    await context.close();
+  });
+
   test('phones: the Contact menu offers call or request, and a service page picks its system', async () => {
     const { tab, context } = await open('ac-repair.html', 390);
     const summary = tab.locator('.aha-contact-menu summary');

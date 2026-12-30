@@ -58,7 +58,7 @@ function stepThree(h) {
     join(
       title(h, 3, 'Where is the home, and when works?'),
       '<div class="aha-field"><label for="rq-zip">ZIP code of the home</label>',
-      '<input id="rq-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" required aria-describedby="rq-zip-note rq-zip-error">',
+      '<input id="rq-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" required aria-describedby="rq-zip-note rq-zip-error">',
       `<p class="aha-field__help aha-zip-note" id="rq-zip-note" aria-live="polite">${icon('triangle-alert', 'aha-zip-note__icon')}<span data-zip-text></span></p>`,
       error('rq-zip-error', 'Please enter the 5 digit ZIP code of the home.'),
       '</div>',
@@ -88,15 +88,15 @@ function stepFour(h) {
     join(
       title(h, 4, 'How should we reach you?'),
       '<div class="aha-request__pair">',
-      field('name', 'First name', '<input id="rq-name" name="name" type="text" autocomplete="given-name" required aria-describedby="rq-name-error">'),
-      field('phone', 'Phone number', '<input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="rq-phone-help rq-phone-error">', 'So we can set up your visit.'),
+      field('name', 'First name', '<input id="rq-name" name="name" type="text" autocomplete="given-name" maxlength="60" required aria-describedby="rq-name-error">'),
+      field('phone', 'Phone number', '<input id="rq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required aria-describedby="rq-phone-help rq-phone-error">', 'So we can set up your visit.'),
       '</div>',
-      field('email', 'Email <span class="aha-field__req">(optional)</span>', '<input id="rq-email" name="email" type="email" autocomplete="email" aria-describedby="rq-email-help rq-email-error">', 'For a copy of your request.'),
+      field('email', 'Email <span class="aha-field__req">(optional)</span>', '<input id="rq-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="rq-email-help rq-email-error">', 'For a copy of your request.'),
       '<fieldset class="aha-request__group"><legend class="aha-request__legend">Best way to reach you</legend>',
       `<div class="aha-request__tiles aha-request__tiles--2">${tile('method', { id: 'call', icon: 'phone', label: 'Call me' })}${tile('method', { id: 'text', icon: 'message-square', label: 'Text me' })}</div>`,
       '<p class="aha-request__consent" id="rq-consent" hidden>By choosing text, you agree Alternative Heating &amp; Air can text you about this request and your service. How often depends on your service. Message and data rates may apply. Reply STOP to opt out, or HELP for help.</p>',
       '</fieldset>',
-      '<div class="aha-field"><label for="rq-notes">Anything else we should know? <span class="aha-field__req">(optional)</span></label><textarea id="rq-notes" name="notes" rows="3" aria-describedby="rq-notes-help"></textarea><p class="aha-field__help" id="rq-notes-help">A gate code, pets, or when it started.</p></div>',
+      '<div class="aha-field"><label for="rq-notes">Anything else we should know? <span class="aha-field__req">(optional)</span></label><textarea id="rq-notes" name="notes" rows="3" maxlength="1500" aria-describedby="rq-notes-help"></textarea><p class="aha-field__help" id="rq-notes-help">A gate code, pets, or when it started.</p></div>',
       // Spam trap: people never see it or tab to it.
       '<div class="aha-sr-only" aria-hidden="true"><label for="rq-extra">Leave this empty</label><input id="rq-extra" name="extra" type="text" tabindex="-1" autocomplete="off"></div>',
       `<p class="aha-request__trust">${icon('users')}<span>Locally owned since ${business.since}. We only use this to take care of your request and your service.</span></p>`,

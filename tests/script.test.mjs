@@ -101,6 +101,46 @@ test('script: if the inbox route fails, the alert goes as a normal email', () =>
   assert.equal(s.mail.length, 2);
 });
 
+test('script: it knows every answer the form offers', async () => {
+  const { request } = await import('../src/site.mjs');
+  const plain = (t) => t.replace(/&rsquo;/g, '\u2019');
+  const { ANSWERS } = setup().context;
+  assert.deepEqual([...ANSWERS.problem], request.problems.map((p) => plain(p.label)));
+  assert.deepEqual([...ANSWERS.system], request.systems.map((p) => plain(p.label)));
+  assert.deepEqual([...ANSWERS.running], request.running.map(plain));
+  assert.deepEqual([...ANSWERS.when], request.when.map(plain));
+  assert.deepEqual([...ANSWERS.time], request.timeOfDay.map(plain));
+  for (const town of new Set([...Object.values(request.areaZips), ...Object.values(request.nearZips)])) {
+    const s = setup();
+    s.post({ ...maria, town });
+    assert.match(s.mail[0].subject, /^New request/, town);
+  }
+});
+
+test('script: text that is not from our form never goes to a stranger', () => {
+  const s = setup();
+  s.post({ ...maria, problem: 'Buy cheap pills' });
+  assert.equal(s.mail.length, 1);
+  assert.match(s.mail[0].subject, /^Possible spam/);
+  assert.deepEqual(setup().post({ ...maria, name: { a: 1 } }), { ok: false });
+  const flood = setup();
+  for (let i = 0; i < 100; i++) flood.post({ ...maria, id: `f${i}`, email: `u${i}@example.com` });
+  assert.equal(flood.mail.filter((m) => m.to.startsWith('service@')).length, 100, 'the office hears about every one');
+  assert.equal(flood.mail.filter((m) => !m.to.startsWith('service@')).length, 30);
+});
+
+test('script: real names and phone styles are fine, made up numbers are not', () => {
+  for (const name of ["O'Brien", 'Bob/Sue', 'J. R. Smith', '\u0412\u0438\u043a\u0442\u043e\u0440']) {
+    const s = setup();
+    s.post({ ...maria, name });
+    assert.match(s.mail[0].subject, /^New request/, name);
+  }
+  const s = setup();
+  assert.deepEqual(s.post({ ...maria, phone: '404-555-0123 ext 12' }), { ok: true });
+  assert.match(s.mail[0].htmlBody, /tel:\+14045550123"/);
+  for (const phone of ['0000000000', '123-456-7890', '404 555 012']) assert.deepEqual(setup().post({ ...maria, phone }), { ok: false }, phone);
+});
+
 test('script: failures tell the website, so it asks people to call', () => {
   assert.deepEqual(setup({ mailFails: true }).post(maria), { ok: false });
   assert.deepEqual(setup({ sheetFails: true }).post(maria), { ok: true }, 'the office still got it');
