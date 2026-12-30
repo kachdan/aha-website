@@ -62,8 +62,11 @@ const zipsByTown = (towns) => Object.fromEntries(Object.entries(towns).flatMap((
  * promises a call or text back and says so plainly.
  */
 export const request = {
-  /** Where requests go. Empty on the preview, so nothing is sent. */
-  endpoint: '',
+  /**
+   * Where requests go: the Google script in service@ (see google-script/README.md).
+   * This sends for real, from the preview too. Empty it and the form sends nothing and says so.
+   */
+  endpoint: 'https://script.google.com/macros/s/AKfycbw4vq-q37lq-cBzyeb8Oj-tGjqDEo1eU-gzv_Trb78P8pjm7T_14pZoAxfvVWKk3gaq/exec',
   /** What we promise during business hours (Dan, December 19, 2026). */
   promise: 'within an hour',
   /** Same problems as the home page picker, plus a way out. */

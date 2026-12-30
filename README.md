@@ -63,7 +63,7 @@ Figma exploration R1. A "Request service" button sits next to the call button in
 - The callback promise lives in `site.mjs` (`request.promise`, now "within an hour"). After hours the last screen says "as soon as we open".
 - Service pages start on their own system (AC repair starts on Cooling), and the home page passes the problem picked in the hero.
 - ZIP codes of the service area cities say "Good news". Any other ZIP is never turned away.
-- **The preview sends nothing** and says so on the last screen. To send for real, set `request.endpoint` in `site.mjs` to the Google script address (same approach as REVI's Book a Call). The script then emails the office and the customer and logs the request.
+- **The form sends for real, from the preview too.** `request.endpoint` in `site.mjs` is the Google script address. The script alerts the office, emails the customer a copy and logs the request. Name your tests "Test". Empty the address and the form sends nothing and says so.
 - Without the script, every "Request service" link still goes to the contact form.
 
 ## Squarespace

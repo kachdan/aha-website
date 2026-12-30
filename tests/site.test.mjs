@@ -24,7 +24,8 @@ before(async () => {
   server = await startServer(PORT);
   browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || undefined,
-    args: ['--no-sandbox'],
+    // Tests must never reach the real request script.
+    args: ['--no-sandbox', '--host-resolver-rules=MAP script.google.com ~NOTFOUND'],
   });
 });
 after(async () => {
@@ -251,6 +252,7 @@ describe('behavior', () => {
 
   test('request pop-up: opens from the header, checks each step, and ends on request sent', async () => {
     const { tab, context, errors } = await open('index.html');
+    await tab.evaluate(() => { document.getElementById('aha-request').dataset.endpoint = ''; });
     const opener = tab.locator('.aha-header__request');
     await opener.click();
     assert.ok(await tab.locator('#aha-request[open]').isVisible());
@@ -296,7 +298,7 @@ describe('behavior', () => {
     assert.equal(await tab.inputValue('#rq-name'), 'Maria', 'answers are kept');
     await next.click();
     assert.match(await tab.locator('#rq-title-sent').textContent(), /Thanks, Maria\. Your request is in\./);
-    assert.ok(await tab.locator('[data-rq-preview]').isVisible(), 'the preview says it sent nothing');
+    assert.ok(await tab.locator('[data-rq-preview]').isVisible(), 'with no script address, the form says it sent nothing');
     assert.match(await tab.locator('[data-rq-recap]').textContent(), /Text me at 404 555 0123/);
     await tab.keyboard.press('Escape');
     assert.ok(!(await tab.locator('#aha-request').isVisible()));
