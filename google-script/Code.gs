@@ -358,6 +358,11 @@ function pageName(path) {
  * It adds a row and sends both emails to the service inbox.
  */
 function testRequest() {
+  var auth = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+  if (auth.getAuthorizationStatus() === ScriptApp.AuthorizationStatus.REQUIRED) {
+    console.log('Open this link, allow access, then run the test again: ' + auth.getAuthorizationUrl());
+    return;
+  }
   var result = handle({
     id: 'test-' + Date.now(), problem: 'Stopped working', system: 'Cooling', running: 'No, it won\u2019t turn on',
     zip: '30041', town: 'Cumming', area: 'in our area', when: 'As soon as possible', time: 'Morning',
