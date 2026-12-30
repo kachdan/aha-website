@@ -1,0 +1,109 @@
+/** Runs google-script/Code.gs with stand-ins for Google's services. Sends nothing. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const code = readFileSync(new URL('../google-script/Code.gs', import.meta.url), 'utf8');
+
+function setup({ mailFails = false, sheetFails = false, quota = 1500 } = {}) {
+  const rows = [];
+  const mail = [];
+  const cache = new Map();
+  let sheet = null;
+  const range = { setFontWeight() {} };
+  const context = {
+    console: { log() {}, error() {} },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+      getSheetByName: () => { if (sheetFails) throw new Error('sheet'); return sheet; },
+      insertSheet: () => (sheet = { appendRow: (r) => rows.push(r), setFrozenRows() {}, getRange: () => range }),
+    }) },
+    MailApp: { sendEmail: (m) => { if (mailFails) throw new Error('mail'); mail.push(m); }, getRemainingDailyQuota: () => quota },
+    Utilities: {
+      formatDate: () => '7:42 PM Friday, January 8', DigestAlgorithm: { SHA_256: 1 },
+      computeDigest: (_, t) => createHash('sha256').update(t).digest(), base64EncodeWebSafe: (b) => Buffer.from(b).toString('base64url'),
+    },
+  };
+  vm.runInNewContext(code, context);
+  const post = (data) => JSON.parse(context.doPost({ postData: { contents: typeof data === 'string' ? data : JSON.stringify(data) } }).text);
+  return { post, rows, mail, context };
+}
+const maria = {
+  id: 'a1', problem: 'Stopped working', system: 'Cooling', running: 'No, it won\u2019t turn on', zip: '30041', town: 'Cumming', area: 'in our area',
+  when: 'As soon as possible', time: 'Morning', name: 'Maria', phone: '404 555 0123', email: 'maria@example.com', method: 'Text me',
+  notes: 'Gate code 12\nTwo dogs', page: '/aha-website/ac-repair.html', extra: '',
+};
+
+test('script: a request is saved, the office is alerted, the customer gets a copy', () => {
+  const s = setup();
+  assert.deepEqual(s.post(maria), { ok: true });
+  assert.equal(s.rows.length, 2, 'headings and one row');
+  assert.equal(s.rows[0].length, s.rows[1].length);
+  assert.deepEqual(s.mail.map((m) => m.to), ['service@alternativeheatingair.com', 'maria@example.com']);
+  const [office, customer] = s.mail;
+  assert.equal(office.subject, 'New request: stopped working, cooling, 30041, wants a text');
+  assert.equal(office.replyTo, 'maria@example.com');
+  assert.match(office.htmlBody, /AC repair page/);
+  assert.match(office.htmlBody, /sms:\+14045550123/);
+  assert.doesNotMatch(office.htmlBody + office.body, /Judea/);
+  assert.equal(customer.replyTo, 'service@alternativeheatingair.com');
+  assert.match(customer.htmlBody, /Thanks, Maria\. We got your request\./);
+  assert.match(customer.htmlBody, /As soon as possible, morning/);
+  assert.doesNotMatch(customer.htmlBody + customer.body, /\u2014|undefined/);
+  if (process.env.EMAIL_OUT) s.mail.forEach((m, i) => writeFileSync(`${process.env.EMAIL_OUT}/email-${i}.html`, m.htmlBody));
+});
+
+test('script: the same request twice counts once', () => {
+  const s = setup();
+  s.post(maria);
+  assert.deepEqual(s.post(maria), { ok: true });
+  assert.equal(s.mail.length, 2);
+  assert.equal(s.rows.length, 2);
+});
+
+test('script: no email means one alert and no copy', () => {
+  const s = setup();
+  s.post({ ...maria, email: '' });
+  assert.equal(s.mail.length, 1);
+  assert.equal(s.mail[0].replyTo, undefined);
+  assert.match(s.mail[0].htmlBody, /didn&rsquo;t leave an email/);
+});
+
+test('script: spam still reaches the office, marked, with no copy to the sender', () => {
+  for (const bad of [{ extra: 'x' }, { notes: 'Rank #1 https://seo.example' }, { name: 'www.seo.example' }]) {
+    const s = setup();
+    assert.deepEqual(s.post({ ...maria, ...bad }), { ok: true });
+    assert.equal(s.mail.length, 1);
+    assert.match(s.mail[0].subject, /^Possible spam:/);
+    assert.equal(s.rows[1][1], 'Possible spam');
+  }
+});
+
+test('script: failures tell the website, so it asks people to call', () => {
+  assert.deepEqual(setup({ mailFails: true }).post(maria), { ok: false });
+  assert.deepEqual(setup({ sheetFails: true }).post(maria), { ok: true }, 'the office still got it');
+  assert.deepEqual(setup().post('not json'), { ok: false });
+  assert.deepEqual(setup().post({ ...maria, phone: '12' }), { ok: false });
+});
+
+test('script: answers cannot run as code, formulas or mailing lists', () => {
+  const s = setup();
+  s.post({ ...maria, name: '<img src=x onerror=1>', notes: '=IMPORTXML("a")', email: 'a@b.co,c@d.co' });
+  assert.equal(s.mail.length, 1);
+  assert.doesNotMatch(s.mail[0].htmlBody, /<img src=x/);
+  assert.equal(s.rows[1][14], '\'=IMPORTXML("a")');
+});
+
+test('script: customer copies stop at three per address, and leave room for office alerts', () => {
+  const s = setup();
+  for (let i = 0; i < 5; i++) s.post({ ...maria, id: `r${i}` });
+  assert.equal(s.mail.filter((m) => m.to === 'maria@example.com').length, 3);
+  assert.equal(s.mail.filter((m) => m.to !== 'maria@example.com').length, 5);
+  const low = setup({ quota: 10 });
+  low.post(maria);
+  assert.equal(low.mail.length, 1);
+});

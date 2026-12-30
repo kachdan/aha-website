@@ -307,6 +307,41 @@ describe('behavior', () => {
     assert.deepEqual(errors, []);
   });
 
+  test('request form: sends to the Google script, and asks people to call if it fails', async () => {
+    const { tab, context } = await open('ac-repair.html');
+    const sent = [];
+    let answer = { ok: false };
+    await tab.route('https://script.example/exec', (route) => {
+      sent.push(JSON.parse(route.request().postData()));
+      return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify(answer) });
+    });
+    await tab.evaluate(() => { document.getElementById('aha-request').dataset.endpoint = 'https://script.example/exec'; });
+    await tab.locator('.aha-header__request').click();
+    const next = tab.locator('.aha-request__next');
+    await tab.locator('label:has(input[value="stopped"])').click();
+    await next.click();
+    await next.click();
+    await tab.fill('#rq-zip', '30114');
+    await next.click();
+    assert.equal(await tab.locator('#rq-extra').getAttribute('tabindex'), '-1', 'nobody tabs into the spam trap');
+    await tab.fill('#rq-name', 'Maria');
+    await tab.fill('#rq-phone', '404 555 0123');
+    await next.click();
+    await tab.locator('[data-rq-talk]', { hasText: 'go through' }).waitFor();
+    assert.match(await tab.locator('#rq-count').textContent(), /Step 4 of 4/, 'a failed send never says it was sent');
+    assert.match(await tab.locator('[data-rq-talk]').textContent(), /404\.732\.6500/);
+    answer = { ok: true };
+    await next.click();
+    await tab.locator('#rq-title-sent').waitFor();
+    assert.ok(!(await tab.locator('[data-rq-preview]').isVisible()), 'no preview note once it sends');
+    assert.equal(sent.length, 2);
+    assert.equal(sent[0].id, sent[1].id, 'a retry keeps the same ID');
+    assert.equal(sent[1].town, 'Canton');
+    assert.equal(sent[1].area, 'in our area');
+    assert.equal(sent[1].extra, '');
+    await context.close();
+  });
+
   test('phones: the Contact menu offers call or request, and a service page picks its system', async () => {
     const { tab, context } = await open('ac-repair.html', 390);
     const summary = tab.locator('.aha-contact-menu summary');

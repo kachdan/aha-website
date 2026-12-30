@@ -97,6 +97,8 @@ function stepFour(h) {
       '<p class="aha-request__consent" id="rq-consent" hidden>By choosing text, you agree Alternative Heating &amp; Air can text you about this request and your service. How often depends on your service. Message and data rates may apply. Reply STOP to opt out, or HELP for help.</p>',
       '</fieldset>',
       '<div class="aha-field"><label for="rq-notes">Anything else we should know? <span class="aha-field__req">(optional)</span></label><textarea id="rq-notes" name="notes" rows="3" aria-describedby="rq-notes-help"></textarea><p class="aha-field__help" id="rq-notes-help">A gate code, pets, or when it started.</p></div>',
+      // Spam trap: people never see it or tab to it.
+      '<div class="aha-sr-only" aria-hidden="true"><label for="rq-extra">Leave this empty</label><input id="rq-extra" name="extra" type="text" tabindex="-1" autocomplete="off"></div>',
       `<p class="aha-request__trust">${icon('users')}<span>Locally owned since ${business.since}. We only use this to take care of your request and your service.</span></p>`,
     ),
   );

@@ -37,8 +37,8 @@ squarespace/
 ## Rules
 
 - Edit pages in place, never build a copy and swap. The page keeps its address, its search history and its settings.
-- Keep Squarespace doing what it does better: the contact form (it sends to the office), images, and the page settings.
-- The contact form in `blocks/contact/` is for looks only. On the live site, use a native Squarespace form styled with these classes, and relabel its button "Request a call back".
+- Keep Squarespace doing what it does better: images and the page settings.
+- The request form sends through the Google script in `google-script/`, not a Squarespace form.
 - Nothing goes live without Dan's go.
 
 ## Fine tuning

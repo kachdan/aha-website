@@ -239,6 +239,9 @@
     const nextLabels = { 1: 'Next: your system', 2: 'Next: your home', 3: 'Next: how to reach you', 4: 'Request service' };
     let current = 1;
     let opener = null;
+    // Stays the same when someone tries again, so the script counts the request once.
+    const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    let requestId = newId();
 
     const field = (name) => form.elements[name];
     const value = (name) => {
@@ -360,10 +363,12 @@
 
     async function send() {
       const data = {
+        id: requestId,
         problem: labelOf('problem'),
         system: labelOf('system'),
         running: labelOf('running'),
         zip: value('zip'),
+        town: zips[value('zip')] || nearZips[value('zip')] || '',
         area: { in: 'in our area', near: 'near the edge', out: 'outside our area' }[zipArea(value('zip'))],
         when: labelOf('when'),
         time: labelOf('time'),
@@ -373,12 +378,18 @@
         method: labelOf('method') || 'Call me',
         notes: value('notes'),
         page: location.pathname,
+        // Hidden from people. The script marks a request that fills it as possible spam.
+        extra: value('extra'),
       };
       const endpoint = dialog.dataset.endpoint;
       if (endpoint) {
         // Plain text keeps it a simple request a Google script can take.
-        await fetch(endpoint, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) });
+        // It answers { ok: true } once the office has the request. Anything else asks people to call.
+        const response = await fetch(endpoint, { method: 'POST', body: JSON.stringify(data), signal: AbortSignal.timeout(30000) });
+        const result = await response.json();
+        if (!result.ok) throw new Error('The request was not taken');
       }
+      requestId = newId();
       $('[data-rq-name]', dialog).textContent = data.name ? `, ${data.name}` : '';
       $('[data-rq-when]', dialog).textContent = isOpenNow() ? dialog.dataset.promise : 'as soon as we open';
       const recap = $('[data-rq-recap]', dialog);
@@ -400,6 +411,7 @@
       if (current < 4) return show(current + 1);
       const button = $('.aha-request__next', dialog);
       button.disabled = true;
+      nextLabel.textContent = 'Sending your request';
       try {
         await send();
       } catch {
