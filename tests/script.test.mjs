@@ -11,14 +11,15 @@ function setup({ mailFails = false, inboxFails = false, sheetFails = false, quot
   const rows = [];
   const mail = [];
   const cache = new Map();
+  const locks = [];
   let sheet = null;
   const range = { setFontWeight() {} };
   const context = {
     console: { log() {}, error() {} },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }) },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+    LockService: { getScriptLock: () => ({ tryLock() { locks.push('lock'); return true; }, releaseLock() { locks.push('unlock'); } }) },
+    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({
       getSheetByName: () => { if (sheetFails) throw new Error('sheet'); return sheet; },
       insertSheet: () => (sheet = { appendRow: (r) => rows.push(r), setFrozenRows() {}, getRange: () => range }),
     }) },
@@ -38,7 +39,7 @@ function setup({ mailFails = false, inboxFails = false, sheetFails = false, quot
   };
   vm.runInNewContext(code, context);
   const post = (data) => JSON.parse(context.doPost({ postData: { contents: typeof data === 'string' ? data : JSON.stringify(data) } }).text);
-  return { post, rows, mail, context };
+  return { post, rows, mail, context, locks };
 }
 const maria = {
   id: 'a1', problem: 'Stopped working', system: 'Cooling', running: 'No, it won\u2019t turn on', zip: '30041', town: 'Cumming', area: 'in our area',
@@ -73,6 +74,7 @@ test('script: the same request twice counts once', () => {
   assert.deepEqual(s.post(maria), { ok: true });
   assert.equal(s.mail.length, 2);
   assert.equal(s.rows.length, 2);
+  assert.deepEqual(s.locks, ['lock', 'unlock', 'lock', 'unlock'], 'one request at a time');
 });
 
 test('script: no email means one alert and no copy', () => {

@@ -45,7 +45,8 @@ var COPIES_PER_HOUR = 30;
 /** The website sends requests here. */
 function doPost(e) {
   try {
-    return reply(handle(JSON.parse(e.postData.contents)));
+    var raw = JSON.parse(e.postData.contents);
+    return reply(oneAtATime(function () { return handle(raw); }));
   } catch (err) {
     console.error(err);
     return reply({ ok: false });
@@ -55,6 +56,18 @@ function doPost(e) {
 /** Opening the web address in a browser shows this, so you can tell it's on. */
 function doGet() {
   return reply({ ok: true, service: 'AHA request form' });
+}
+
+/** Two copies of the same request can land together, so the second waits to see the first. */
+function oneAtATime(work) {
+  var lock = LockService.getScriptLock();
+  // If the wait runs out, take the request anyway. Twice is better than never.
+  lock.tryLock(20000);
+  try {
+    return work();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function reply(result) {
@@ -125,15 +138,11 @@ function looksLikeSpam(r) {
 /* ---------- The Sheet ---------- */
 
 function save(r, now, spam) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var sheet = requestsTab();
-    var row = [now, spam ? 'Possible spam' : 'New', r.name, r.phone, r.method, r.email, r.problem, r.system, r.running, r.zip, r.town, r.area, r.when, r.time, r.notes, r.page, r.id];
-    sheet.appendRow(row.map(plain));
-  } finally {
-    lock.releaseLock();
-  }
+  var sheet = requestsTab();
+  var row = [now, spam ? 'Possible spam' : 'New', r.name, r.phone, r.method, r.email, r.problem, r.system, r.running, r.zip, r.town, r.area, r.when, r.time, r.notes, r.page, r.id];
+  sheet.appendRow(row.map(plain));
+  // Written out before the next request gets its turn.
+  SpreadsheetApp.flush();
 }
 
 /** Text starting with = + - or @ would run as a formula in the Sheet, so it's marked as text. */
