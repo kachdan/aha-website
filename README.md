@@ -60,7 +60,7 @@ squarespace/            Built code blocks for Squarespace (see below).
 Figma exploration R1. A "Request service" button sits next to the call button in the header (wide screens) and in a bar pinned to the bottom of the screen (phones and tablets). Every "Request service" button on the site opens the same pop-up, in four short steps: what's going on, which system, ZIP and timing, then name and phone. It ends on a "request sent" screen that says what happens next.
 
 - It's a request, not a booking. Nobody picks a time slot, so the words never say "Book" or "Schedule".
-- The callback promise lives in `site.mjs` (`request.promise`, now "within an hour"). After hours the last screen says "as soon as we open".
+- The callback promise lives in `site.mjs` (`request.promise`, now "within an hour"). After hours, on weekends and on six holidays (`isHoliday` in `src/scripts/site.js`) the last screen says "as soon as we open".
 - Service pages start on their own system (AC repair starts on Cooling), and the home page passes the problem picked in the hero.
 - ZIP codes of the service area cities say "Good news". Any other ZIP is never turned away.
 - **The form sends for real, from the preview too.** `request.endpoint` in `site.mjs` is the Google script address. The script alerts the office, emails the customer a copy and logs the request. Name your tests "Test". Empty the address and the form sends nothing and says so.

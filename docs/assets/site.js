@@ -364,10 +364,33 @@
       );
     });
 
+    /*
+     * The six holidays the office is closed (Dan, December 30, 2026): New Year's Day, Memorial Day,
+     * July 4th, Labor Day, Thanksgiving and Christmas. One that lands on a weekend counts on the
+     * Friday before or the Monday after. Worked out each year, so there's no list to keep up.
+     */
+    function isHoliday(year, month, date) {
+      const day = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+      const fixed = (shift) => {
+        const d = new Date(Date.UTC(year, month - 1, date + shift));
+        return ['1/1', '7/4', '12/25'].includes(`${d.getUTCMonth() + 1}/${d.getUTCDate()}`);
+      };
+      return (
+        fixed(0) ||
+        (day === 5 && fixed(1)) ||
+        (day === 1 && fixed(-1)) ||
+        (month === 5 && day === 1 && date > 24) ||
+        (month === 9 && day === 1 && date < 8) ||
+        (month === 11 && day === 4 && date > 21 && date < 29)
+      );
+    }
+
     function isOpenNow() {
-      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
       const day = parts.find((p) => p.type === 'weekday').value;
-      const hour = Number(parts.find((p) => p.type === 'hour').value);
+      const number = (type) => Number(parts.find((p) => p.type === type).value);
+      const hour = number('hour');
+      if (isHoliday(number('year'), number('month'), number('day'))) return false;
       if (day === 'Sun') return false;
       // Saturday is emergencies only, so a request sent then gets "as soon as we open".
       if (day === 'Sat') return false;

@@ -394,6 +394,34 @@ describe('behavior', () => {
     await context.close();
   });
 
+  test('request form: promises an hour only when the office is open, holidays included', async () => {
+    const { tab, context } = await open('ac-repair.html');
+    await tab.evaluate(() => { document.getElementById('aha-request').dataset.endpoint = ''; });
+    const next = tab.locator('.aha-request__next');
+    // 11 AM in Georgia, winter or summer.
+    const days = {
+      'open 2026-12-30': 1, 'open 2027-01-04': 1, 'open 2027-05-24': 1, 'open 2027-07-06': 1, 'open 2027-09-13': 1, 'open 2027-11-18': 1, 'open 2027-11-26': 1, 'open 2027-12-23': 1,
+      'New Year 2027-01-01': 0, 'Memorial 2027-05-31': 0, 'July 4 on a Sunday 2027-07-05': 0, 'Labor 2027-09-06': 0, 'Thanksgiving 2027-11-25': 0,
+      'Christmas on a Saturday 2027-12-24': 0, 'New Year on a Saturday 2027-12-31': 0, 'July 4 2028-07-04': 0, 'Christmas 2028-12-25': 0, 'Sunday 2027-01-03': 0,
+    };
+    for (const [name, isOpen] of Object.entries(days)) {
+      await tab.clock.setFixedTime(new Date(`${name.slice(-10)}T16:00:00Z`));
+      await tab.locator('.aha-header__request').click();
+      await tab.locator('label:has(input[value="stopped"])').click();
+      await next.click();
+      await next.click();
+      await tab.fill('#rq-zip', '30041');
+      await next.click();
+      await tab.fill('#rq-name', 'Maria');
+      await tab.fill('#rq-phone', '404 555 0123');
+      await next.click();
+      await tab.locator('#rq-title-sent').waitFor();
+      assert.equal(await tab.locator('[data-rq-when]').textContent(), isOpen ? 'within an hour' : 'as soon as we open', name);
+      await tab.keyboard.press('Escape');
+    }
+    await context.close();
+  });
+
   test('phones: the Contact menu offers call or request, and a service page picks its system', async () => {
     const { tab, context } = await open('ac-repair.html', 390);
     const summary = tab.locator('.aha-contact-menu summary');

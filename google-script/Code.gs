@@ -280,7 +280,7 @@ function emailCustomer(r) {
 
 function customerSteps(r) {
   return [
-    ['We call or text you', 'At ' + r.phone + ', within an hour during business hours, Monday to Friday 8 to 5. After hours and on weekends, as soon as we open.'],
+    ['We call or text you', 'At ' + r.phone + ', within an hour during business hours, Monday to Friday 8 to 5. After hours, weekends and holidays, as soon as we open.'],
     ['We set an arrival window together', 'We agree on it with you when we reach out.'],
     ['A tech comes out', 'Finds the problem and gives you the price before any work starts.']
   ];
