@@ -83,7 +83,7 @@ Figma exploration R1. A "Request service" button sits next to the call button in
 
 ## Credits
 
-- Map: highways and Lake Lanier traced from © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Map: roads and lakes from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Icons: [Lucide](https://lucide.dev), ISC license.
 - Fonts: Archivo and Source Sans 3, SIL Open Font License.
 - Home page photo: Joel Muniz on Unsplash, Unsplash License. It is a stock photo, not Alternative Heating & Air's crew.

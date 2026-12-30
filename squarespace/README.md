@@ -6,34 +6,29 @@ The live site stays on Squarespace 7.0 (Marquee family, Shift template). This fo
 squarespace/
   page-header.html   Goes in every new page's settings: Advanced, Page Header Code Injection.
   pages/<page>.html  The whole page in one paste: header, content, footer and the request pop-up.
-  site-header.html   Business facts for search engines. Goes in the site's own Code Injection, Header, at the switch.
+  site-header.html   Business facts for search engines, plus backup icon sizes. In the site's own Code Injection, Header.
   settings.json      Each page's address, search title and search description.
 ```
 
-## Building a page
-1. New pages (not on the old site yet): Pages, Not Linked, +, Blank. Name it, then in its settings check the address and turn "Enable Page" off. Visitors get "not found". Signed in, you see it at `/address?noredirect`.
-2. Settings, SEO: title and description from `settings.json`.
-3. Edit the page, add one Code block (HTML), and paste `pages/<page>.html`. Save.
-4. Last, Settings, Advanced: paste `page-header.html`. It loads the stylesheet and hides Squarespace's own header and footer on that page only. Put in first, it hides the empty page's starter block and the page can't be edited.
-5. Home, About, Reviews, Services, Financing and Contact already exist and are live. Their hidden copies are ready. At the switch, either paste into the live page, or move the address to the copy. Both keep the same address.
-6. To change a page later: Edit, double-click the page, select all in the code box, paste, Save.
+## Changing a page
+1. Change `src/`, build, test, push.
+2. Style and script changes show up on the live site by themselves within about ten minutes.
+3. Wording or layout changes: Pages, pick the page, Edit, double-click the page, select all in the code box, paste `pages/<page>.html`, Save.
+4. Anything shared (phone, menu, footer, form questions) means pasting every page again.
+5. `site-header.html` goes in Code Injection, Header, after the Google tags. Leave the tags alone.
 
-## Status, December 30, 2026
-- All fifteen pages are built, checked on desktop and phone width, and turned off for visitors. Nine have their final address. Home, About, Reviews, Services, Financing and Contact are hidden copies at /new-home, /new-about and so on.
-- Dan decided no backups of the old pages.
+## Adding a page
+Not Linked, +, Blank. Paste the page into one Code block (HTML), Save. Then paste `page-header.html` in its Advanced settings. Do the header last: put in first, it hides the empty page's starter block and the page can't be edited.
 
-## Switchover night
-- Turn on the new pages, edit the old ones in place, set Home.
-- SEO title format: Squarespace shows "Heating and Cooling of Atlanta, GA" as every page's title, even with an SEO title set. Fix the format in the site's SEO settings that night, since it changes live pages too.
-- Keep the Google Ads, Analytics and call tracking code already in Code Injection. That snippet has the number as 404-732-6500 and our pages show dots, so check that call tracking still swaps it.
-- Old public leftovers to decide on: Products, Customer Survey, /intro-1 and /intro-copy.
-- 26 redirects from the old addresses (the list is in the baseline Analytics export).
-- Check every page.
+## Status: live since December 30, 2026
+- Fifteen pages plus our not-found page (`page-not-found`, picked as the site's 404). The plan allows 20 pages turned on at once.
+- Old pages were deleted December 30. Squarespace keeps them under Deleted Pages for 30 days, until about January 29, 2027.
+- 19 redirects in Settings, Developer Tools, URL Mappings.
+- Call tracking uses 404.732.6500, with dots, because it has to match the number on the pages.
+- The footer year updates itself from today's date.
 
 ## Microsoft Clarity
 It loads from `src/scripts/site.js`, on alternativeheatingair.com only, and stays off until `clarityId` is filled in. Don't also paste Clarity's code into Squarespace: it would record twice and could start before the form is hidden.
 
 ## Rules
-- Nothing goes live without Dan's go.
 - The request form sends through the Google script in `google-script/`, not a Squarespace form.
-- When something shared changes (phone, menu, footer), build and paste every page again. Style and script changes need no pasting.
