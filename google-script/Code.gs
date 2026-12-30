@@ -147,13 +147,32 @@ function emailOffice(r, now, spam) {
     to: OFFICE,
     subject: subject,
     name: 'Website request form',
-    // From noreply@ on the same domain. Sent from service@ to itself, Gmail keeps it out of the inbox.
-    noReply: true,
     body: officeText(r, now),
     htmlBody: officeHtml(r, now, spam)
   };
-  if (isEmail(r.email)) message.replyTo = r.email;
-  MailApp.sendEmail(message);
+  message.replyTo = isEmail(r.email) ? r.email : OFFICE;
+  // Mail from service@ to itself skips the inbox, so put the alert there directly.
+  // If that fails, a normal email is better than nothing.
+  if (!attempt(function () { putInInbox(message); })) MailApp.sendEmail(message);
+}
+
+function putInInbox(message) {
+  var parts = [['text/plain', message.body], ['text/html', message.htmlBody]].map(function (part) {
+    return '--aha-part\r\nContent-Type: ' + part[0] + '; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n' +
+      Utilities.base64Encode(part[1], Utilities.Charset.UTF_8).replace(/.{76}/g, '$&\r\n') + '\r\n';
+  });
+  var raw = [
+    'From: "' + message.name + '" <' + OFFICE.replace(/^[^@]+/, 'website') + '>',
+    'To: ' + message.to,
+    'Reply-To: ' + message.replyTo,
+    'Subject: =?UTF-8?B?' + Utilities.base64Encode(message.subject, Utilities.Charset.UTF_8) + '?=',
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/alternative; boundary="aha-part"'
+  ].join('\r\n') + '\r\n\r\n' + parts.join('') + '--aha-part--';
+  Gmail.Users.Messages.insert({
+    raw: Utilities.base64EncodeWebSafe(raw, Utilities.Charset.UTF_8),
+    labelIds: ['INBOX', 'UNREAD', 'IMPORTANT', 'CATEGORY_PERSONAL']
+  }, 'me');
 }
 
 function wantsText(r) {

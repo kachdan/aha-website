@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const code = readFileSync(new URL('../google-script/Code.gs', import.meta.url), 'utf8');
 
-function setup({ mailFails = false, sheetFails = false, quota = 1500 } = {}) {
+function setup({ mailFails = false, inboxFails = false, sheetFails = false, quota = 1500 } = {}) {
   const rows = [];
   const mail = [];
   const cache = new Map();
@@ -23,7 +23,15 @@ function setup({ mailFails = false, sheetFails = false, quota = 1500 } = {}) {
       insertSheet: () => (sheet = { appendRow: (r) => rows.push(r), setFrozenRows() {}, getRange: () => range }),
     }) },
     MailApp: { sendEmail: (m) => { if (mailFails) throw new Error('mail'); mail.push(m); }, getRemainingDailyQuota: () => quota },
+    Gmail: { Users: { Messages: { insert: (m, who) => {
+      if (inboxFails || mailFails) throw new Error('insert');
+      const raw = Buffer.from(m.raw, 'base64url').toString();
+      const head = (k) => raw.match(new RegExp(`^${k}: (.*)\\r$`, 'm'))?.[1];
+      const part = (t) => Buffer.from(raw.split(`Content-Type: ${t}`)[1].split('\r\n\r\n')[1].split('--aha-part')[0], 'base64').toString();
+      mail.push({ inbox: m.labelIds, who, to: head('To'), replyTo: head('Reply-To'), subject: Buffer.from(head('Subject').slice(10, -2), 'base64').toString(), body: part('text/plain'), htmlBody: part('text/html') });
+    } } } },
     Utilities: {
+      Charset: { UTF_8: 1 }, base64Encode: (t) => Buffer.from(t).toString('base64'),
       formatDate: () => '7:42 PM Friday, January 8', DigestAlgorithm: { SHA_256: 1 },
       computeDigest: (_, t) => createHash('sha256').update(t).digest(), base64EncodeWebSafe: (b) => Buffer.from(b).toString('base64url'),
     },
@@ -50,7 +58,7 @@ test('script: a request is saved, the office is alerted, the customer gets a cop
   assert.match(office.htmlBody, /AC repair page/);
   assert.match(office.htmlBody, /tel:\+14045550123/);
   assert.doesNotMatch(office.htmlBody, /sms:/, 'Gmail strips text message links');
-  assert.equal(office.noReply, true, 'a self-sent alert skips the inbox');
+  assert.deepEqual([...office.inbox], ['INBOX', 'UNREAD', 'IMPORTANT', 'CATEGORY_PERSONAL']);
   assert.doesNotMatch(office.htmlBody + office.body, /Judea/);
   assert.equal(customer.replyTo, 'service@alternativeheatingair.com');
   assert.match(customer.htmlBody, /Thanks, Maria\. We got your request\./);
@@ -71,7 +79,7 @@ test('script: no email means one alert and no copy', () => {
   const s = setup();
   s.post({ ...maria, email: '' });
   assert.equal(s.mail.length, 1);
-  assert.equal(s.mail[0].replyTo, undefined);
+  assert.equal(s.mail[0].replyTo, 'service@alternativeheatingair.com');
   assert.match(s.mail[0].htmlBody, /didn&rsquo;t leave an email/);
 });
 
@@ -83,6 +91,14 @@ test('script: spam still reaches the office, marked, with no copy to the sender'
     assert.match(s.mail[0].subject, /^Possible spam:/);
     assert.equal(s.rows[1][1], 'Possible spam');
   }
+});
+
+test('script: if the inbox route fails, the alert goes as a normal email', () => {
+  const s = setup({ inboxFails: true });
+  assert.deepEqual(s.post(maria), { ok: true });
+  assert.equal(s.mail[0].to, 'service@alternativeheatingair.com');
+  assert.equal(s.mail[0].inbox, undefined);
+  assert.equal(s.mail.length, 2);
 });
 
 test('script: failures tell the website, so it asks people to call', () => {
