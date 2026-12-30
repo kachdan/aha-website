@@ -49,9 +49,8 @@ for (const make of pages) {
   writeFileSync(new URL(page.href, out), renderPage(page));
   built.push(page.href);
 
-  // Squarespace has its own 404 page.
-  if (page.href === '404.html') continue;
-  const name = page.href.replace('.html', '');
+  // On Squarespace the 404 is a page of its own, picked under System Pages.
+  const name = page.href === '404.html' ? 'page-not-found' : page.href.replace('.html', '');
   resetIcons();
   const { title, description, html } = squarespacePage(make());
   writeFileSync(new URL(`${name}.html`, live), html);

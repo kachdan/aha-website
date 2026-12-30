@@ -88,5 +88,11 @@
     "address": "/accessibility",
     "title": "Accessibility | Alternative Heating & Air",
     "description": "How we built this website for everyone, including people who use a screen reader, a keyboard or zoom, and how to reach us if something doesn’t work."
+  },
+  {
+    "page": "page-not-found",
+    "address": "/page-not-found",
+    "title": "Page not found | Alternative Heating & Air",
+    "description": "This page isn’t here. It may have moved when the site was updated. Head to the home page, or call or text us at 404.732.6500."
   }
 ]
