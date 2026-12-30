@@ -6,7 +6,7 @@ This repo holds three things:
 
 1. **A preview of the whole site**, served by GitHub Pages from `docs/`, for review before launch. It is hidden from search engines.
 2. **One shared stylesheet**, `docs/assets/aha.css`, that the live Squarespace site will load.
-3. **Squarespace code blocks** (coming next), one file per section, pasted into Squarespace.
+3. **Squarespace pages**, one paste per page, in `squarespace/`.
 
 The design lives in Figma: *AHA | Brand Book & Design System*, page *Website*. Figma is the source of truth. When a design changes there, it changes here.
 
@@ -28,7 +28,7 @@ You need Node 20 or newer.
 ```sh
 npm install                      # once
 npx playwright install chromium  # once, for the tests
-npm run build                    # writes the site into docs/ and squarespace/blocks/
+npm run build                    # writes the site into docs/ and squarespace/pages/
 npm run serve                    # preview at http://localhost:4173
 npm test                         # links, page facts, accessibility and behavior checks
 ```
@@ -52,7 +52,7 @@ src/
   scripts/site.js       Menu, services menu, tabs, symptom picker, glow, form check, request pop-up.
   assets/               Fonts, the hero photo and the logo.
 tests/                  Automated checks, run with npm test.
-squarespace/            Built code blocks for Squarespace (see below).
+squarespace/            Built pages for Squarespace (see below).
 ```
 
 ## Request service pop-up
@@ -68,13 +68,7 @@ Figma exploration R1. A "Request service" button sits next to the call button in
 
 ## Squarespace
 
-`npm run build` also writes every section as its own code block in `squarespace/blocks/<page>/`, numbered in page order, plus `squarespace/header.html` and `squarespace/footer.html`. Each block is wrapped in `<div class="aha-sqs">` and draws its icons in place, so it needs nothing but the shared stylesheet:
-
-```html
-<link rel="stylesheet" href="https://kachdan.com/aha-website/assets/aha.css">
-```
-
-The stylesheet only styles our own markup (`.aha-page` and `.aha-sqs`), so loading it never changes Squarespace's own content. The fine tuning for Squarespace's type scale and spacing happens on the first live page.
+`npm run build` also writes every page as one paste in `squarespace/pages/`. See `squarespace/README.md`. The stylesheet only styles our own markup (`.aha-page` and `.aha-sqs`), so loading it never changes Squarespace's own content.
 
 ## Rules this code follows
 

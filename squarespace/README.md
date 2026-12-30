@@ -1,46 +1,33 @@
 # Putting the site on Squarespace
 
-The live site stays on Squarespace. This folder holds everything that gets pasted in. It is built by `npm run build`, so never edit these files by hand: change `src/` and build again.
+The live site stays on Squarespace 7.0 (Marquee family, Shift template). This folder holds everything that gets pasted in. `npm run build` makes `pages/` and `settings.json`, so never edit those by hand: change `src/` and build again.
 
 ```
 squarespace/
-  header.html        The site header with the menu. Replaces Squarespace's own header.
-  footer.html        The site footer. Replaces Squarespace's own footer.
-  request.html       The "Request service" pop-up. Goes on every page, after the footer, except Contact: that page has the steps built in.
-  blocks/<page>/     One code block per section, numbered in page order.
+  page-header.html   Goes in every new page's settings: Advanced, Page Header Code Injection.
+  pages/<page>.html  The whole page in one paste: header, content, footer and the request pop-up.
+  settings.json      Each page's address, search title and search description.
 ```
 
-## The plan
+## Building a page
+1. New pages (not on the old site yet): Pages, Not Linked, +, Blank. Name it, then in its settings check the address and turn "Enable Page" off. Visitors get "not found". Signed in, you see it at `/address?noredirect`.
+2. Settings, SEO: title and description from `settings.json`.
+3. Settings, Advanced: paste `page-header.html`. It loads the stylesheet and hides Squarespace's own header and footer on that page only.
+4. Edit the page, add one Code block (HTML), and paste `pages/<page>.html`.
+5. About, Reviews, Services, Financing and Contact already exist and are live. They get edited in place on switchover night, so they keep their address and search history.
 
-1. **Save the "before" numbers.** Done on December 17, 2026. See `09_2026_Redesign/Baseline 2026-12-17` on Dan's Mac.
-2. **Victor reviews the preview** on GitHub Pages at the walkthrough. Answers from that call go into `src/site.mjs` and `src/content/`.
-3. **Back up the live pages.** Duplicate each page that will change into Not Linked, named "(backup)", and take a full-page screenshot.
-4. **Load the stylesheet once.** Settings, Developer Tools, Code Injection, Header:
+## Status, December 30, 2026
+- Pilot done: AC Repair is built, tested on desktop and phone width, and turned off for visitors.
+- Dan decided no backups of the old pages.
 
-   ```html
-   <link rel="preload" href="https://kachdan.com/aha-website/assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
-   <link rel="preload" href="https://kachdan.com/aha-website/assets/fonts/source-sans-3-variable.woff2" as="font" type="font/woff2" crossorigin>
-   <link rel="stylesheet" href="https://kachdan.com/aha-website/assets/aha.css">
-   ```
-
-   And in Code Injection, Footer:
-
-   ```html
-   <script src="https://kachdan.com/aha-website/assets/site.js" defer></script>
-   ```
-
-5. **Build each new page hidden first.** Make the page in Not Linked. For each section, add a Code block and paste the matching file from `blocks/<page>/`, in number order. Stretch each block to full width.
-6. **Pilot one page end to end**, check it on a phone and a computer, then do the rest.
-   Squarespace has no slot for a custom header, so how `header.html` and `footer.html` go in gets settled on the pilot page: a code block at the top and bottom of each page with Squarespace's own header and footer hidden, or a small script that adds them.
-7. **Switch over in one evening.** Swap the menu, header and footer, set up redirects from the old addresses (the list of 26 is in the baseline Analytics export), then check every page.
+## Switchover night
+- Turn on the new pages, edit the old ones in place, set Home.
+- SEO title format: Squarespace shows "Heating and Cooling of Atlanta, GA" as every page's title, even with an SEO title set. Fix the format in the site's SEO settings that night, since it changes live pages too.
+- Keep the Google Ads, Analytics and call tracking code already in Code Injection. That snippet has the number as 404-732-6500 and our pages show dots, so check that call tracking still swaps it.
+- 26 redirects from the old addresses (the list is in the baseline Analytics export).
+- Check every page.
 
 ## Rules
-
-- Edit pages in place, never build a copy and swap. The page keeps its address, its search history and its settings.
-- Keep Squarespace doing what it does better: images and the page settings.
-- The request form sends through the Google script in `google-script/`, not a Squarespace form.
 - Nothing goes live without Dan's go.
-
-## Fine tuning
-
-The stylesheet only styles our own markup (`.aha-sqs`), so it never changes Squarespace's own content. Squarespace's type scale may still win over some of our sizes inside code blocks. That gets tuned on the pilot page, by adding rules at the end of `src/styles/aha.css` under a new "Inside Squarespace" section.
+- The request form sends through the Google script in `google-script/`, not a Squarespace form.
+- When something shared changes (phone, menu, footer), build and paste every page again. Style and script changes need no pasting.
