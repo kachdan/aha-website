@@ -147,6 +147,8 @@ function emailOffice(r, now, spam) {
     to: OFFICE,
     subject: subject,
     name: 'Website request form',
+    // From noreply@ on the same domain. Sent from service@ to itself, Gmail keeps it out of the inbox.
+    noReply: true,
     body: officeText(r, now),
     htmlBody: officeHtml(r, now, spam)
   };
@@ -177,7 +179,7 @@ function officeText(r, now) {
 function officeHtml(r, now, spam) {
   var number = '+1' + digits(r.phone).slice(-10);
   var text = wantsText(r);
-  var textButton = button('sms:' + number, 'Text ' + r.name, text);
+  // No "Text" button: Gmail removes text message links, so it would do nothing.
   var callButton = button('tel:' + number, 'Call ' + r.name, !text);
   var tags = {
     'in our area': ['In our area', '#eaf6ef', '#1f6538'],
@@ -200,7 +202,7 @@ function officeHtml(r, now, spam) {
       '<p style="margin:0;font-size:24px;line-height:30px;font-weight:bold;color:#2d5b76;">' + esc(r.name) + '</p>' +
       '<p style="margin:6px 0 16px;font-size:17px;line-height:26px;"><a href="tel:' + number + '" style="color:#a9370a;font-weight:bold;">' + esc(r.phone) + '</a> &nbsp;' +
         pill(text ? 'Prefers text' : 'Prefers a call', '#eff6fb', '#2d5b76') + '</p>' +
-      '<div style="margin:0 0 12px;">' + (text ? textButton + callButton : callButton + textButton) + '</div>' +
+      '<div style="margin:0 0 12px;">' + callButton + '</div>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">' + rows + '</table>' +
       '<p style="margin:16px 0 0;font-size:13px;line-height:19px;color:#474e53;">' +
         (isEmail(r.email) ? 'Replying to this email goes to ' + esc(r.name) + '.' : esc(r.name) + ' didn&rsquo;t leave an email, so call or text instead of replying.') + '</p>' +

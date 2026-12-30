@@ -48,7 +48,9 @@ test('script: a request is saved, the office is alerted, the customer gets a cop
   assert.equal(office.subject, 'New request: stopped working, cooling, 30041, wants a text');
   assert.equal(office.replyTo, 'maria@example.com');
   assert.match(office.htmlBody, /AC repair page/);
-  assert.match(office.htmlBody, /sms:\+14045550123/);
+  assert.match(office.htmlBody, /tel:\+14045550123/);
+  assert.doesNotMatch(office.htmlBody, /sms:/, 'Gmail strips text message links');
+  assert.equal(office.noReply, true, 'a self-sent alert skips the inbox');
   assert.doesNotMatch(office.htmlBody + office.body, /Judea/);
   assert.equal(customer.replyTo, 'service@alternativeheatingair.com');
   assert.match(customer.htmlBody, /Thanks, Maria\. We got your request\./);
