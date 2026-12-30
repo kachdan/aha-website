@@ -9,6 +9,9 @@
  * that page's date in the same change.
  */
 
+/** Clarity isn't connected yet (Dan, December 30). Turn this on in the same change that fills in clarityId in site.js. */
+const clarityOn = false;
+
 export const legalPages = [
   {
     slug: 'privacy-policy',
@@ -21,7 +24,7 @@ export const legalPages = [
       ['Text messages', 'If you choose text, we text you about your request and your service, like setting up a time. How often depends on your service. Message and data rates may apply. Reply STOP to stop, or HELP for help. We never share your mobile number or your permission to text with anyone for their marketing.'],
       ['Who else sees it', 'Only the companies that help us run the business, and only for that. Google runs our business email and keeps your requests. Squarespace hosts this website. Our office software helps us schedule visits and send invoices. If you apply for financing, you share your information with the financing company directly, under their own privacy policy. We also share information when the law requires it.'],
       ['Website visits and cookies', 'Like most websites, ours keeps basic visit data: the pages viewed, the type of device and browser, and how the visit started, like a Google search. We use Google Analytics to see which pages help people. We also count how many people start and finish the request form, without your answers. Squarespace keeps similar visit counts. These tools use cookies, small files your browser saves.'],
-      ['Microsoft Clarity', 'We also use Microsoft Clarity to see how people use this site, like where they tap, how far they scroll, and replays of visits. It helps us find what\u2019s confusing and fix it. What you type in the request form is hidden, so it isn\u2019t in those replays. Clarity uses cookies and similar tools, and Microsoft gets that visit data too. Microsoft may use it for its own purposes, including advertising. The [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement) explains how.'],
+      ...(clarityOn ? [['Microsoft Clarity', 'We also use Microsoft Clarity to see how people use this site, like where they tap, how far they scroll, and replays of visits. It helps us find what\u2019s confusing and fix it. What you type in the request form is hidden, so it isn\u2019t in those replays. Clarity uses cookies and similar tools, and Microsoft gets that visit data too. Microsoft may use it for its own purposes, including advertising. The [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement) explains how.']] : []),
       ['Google Ads', 'We run Google Ads. A Google tag on this site tells us when an ad leads to a call or a request, and Google may use cookies to show our ads to people who have visited the site. You can turn off ad personalization in [My Ad Center](https://myadcenter.google.com), stop Google Analytics with Google\u2019s [opt-out add-on](https://tools.google.com/dlpage/gaoptout), and block or clear cookies in your browser.'],
       ['Children', 'This site isn\u2019t meant for children under 13, and we don\u2019t knowingly collect their information.'],
       ['How long we keep it, and keeping it safe', 'We keep service records as long as we need them for your service history and our business records, or as long as the law requires. We only use well-known services to store your information, and only the people who need it can see it.'],
