@@ -108,8 +108,10 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
   font: 400 18px/1.45 var(--aha-font-body);
 }
 
-:where(.aha-page, .aha-sqs) :where(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; }
-:where(.aha-page, .aha-sqs) :where(h1, h2) {
+/* Tag names count here (:is, not :where), so these beat Squarespace's own h1, h2, h3 and a rules. */
+:where(.aha-page, .aha-sqs) :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; }
+:where(.aha-page, .aha-sqs) :is(h1, h2, h3) { color: inherit; font-style: normal; text-transform: none; }
+:where(.aha-page, .aha-sqs) :is(h1, h2) {
   font-family: var(--aha-font-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -118,8 +120,8 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 }
 :where(.aha-page, .aha-sqs) h1 { font-size: clamp(40px, 4.6vw, 60px); }
 :where(.aha-page, .aha-sqs) h2 { font-size: clamp(34px, 4vw, 48px); color: var(--aha-heading); }
-:where(.aha-page, .aha-sqs) h3 { font-size: 24px; line-height: 1.25; font-weight: 700; }
-:where(.aha-page, .aha-sqs) a { color: inherit; }
+:where(.aha-page, .aha-sqs) h3 { font-family: var(--aha-font-body); font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: normal; }
+:where(.aha-page, .aha-sqs) a { color: inherit; text-decoration: underline; }
 :where(.aha-page, .aha-sqs) :where(img, svg) { display: block; }
 :where(.aha-page, .aha-sqs) :where(b, strong) { font-weight: 700; }
 
