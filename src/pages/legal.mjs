@@ -2,7 +2,7 @@
  * Privacy Policy, Terms of Use, Accessibility, and the 404 page.
  */
 import { escape, hero, join, link, section } from '../html.mjs';
-import { legalPages, legalUpdated } from '../content/legal.mjs';
+import { legalPages } from '../content/legal.mjs';
 import { business } from '../site.mjs';
 
 /** Plain text to HTML: [label](address) links, and the phone and email tap to call or write. */
@@ -19,13 +19,13 @@ const descriptions = {
 };
 
 /** One builder per policy page, so the build can render each one on its own. */
-export const legal = legalPages.map(({ slug, title, lead, sections }) => () => ({
+export const legal = legalPages.map(({ slug, updated, title, lead, sections }) => () => ({
     href: `${slug}.html`,
     title,
     description: descriptions[slug],
     section: null,
     body: join(
-      hero({ eyebrow: 'Policies', title, lead: `Last updated: ${legalUpdated}` }),
+      hero({ eyebrow: 'Policies', title, lead: `Last updated: ${updated}` }),
       section(
         `<div class="aha-prose"><p class="aha-prose__lead">${prose(lead)}</p>${sections
           .map(([heading, text]) => `<h2>${escape(heading)}</h2><p>${prose(text)}</p>`)

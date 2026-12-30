@@ -113,7 +113,7 @@ export function siteFooter({ href } = {}) {
  * Tells search engines and AI tools the business facts.
  */
 
-function localBusiness() {
+export function localBusiness() {
   const { address } = business;
   const data = {
     '@context': 'https://schema.org',

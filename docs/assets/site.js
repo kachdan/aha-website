@@ -532,4 +532,21 @@
       open(trigger);
     });
   }
+
+  /* ---------- Microsoft Clarity ----------
+   * Heatmaps and replays, on the live site only. It loads from here, not from
+   * Squarespace's code injection, so the request form is always hidden before
+   * recording starts. The Privacy Policy describes it: change both together.
+   */
+
+  const clarityId = ''; // The project ID from clarity.microsoft.com. Empty means off.
+  const clarityHosts = ['www.alternativeheatingair.com', 'alternativeheatingair.com'];
+  if (clarityId && clarityHosts.includes(location.hostname)) {
+    $$('.aha-request').forEach((form) => form.setAttribute('data-clarity-mask', 'true'));
+    window.clarity = window.clarity || function clarity(...args) { (window.clarity.q = window.clarity.q || []).push(args); };
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = `https://www.clarity.ms/tag/${clarityId}`;
+    document.head.append(tag);
+  }
 })();
