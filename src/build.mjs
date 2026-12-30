@@ -6,9 +6,8 @@
  * Every page is plain HTML with one shared stylesheet and one small script.
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { inlineIcons, resetIcons } from './html.mjs';
-import { renderPage, siteFooter, siteHeader } from './layout.mjs';
-import { requestDialog } from './request.mjs';
+import { resetIcons } from './html.mjs';
+import { renderPage, squarespacePage } from './layout.mjs';
 import { business } from './site.mjs';
 import { servicePages } from './content/service-pages.mjs';
 import { home } from './pages/home.mjs';
@@ -36,20 +35,11 @@ const pages = [
 rmSync(out, { recursive: true, force: true });
 mkdirSync(new URL('assets/', out), { recursive: true });
 
-const blocks = new URL('../squarespace/blocks/', import.meta.url);
-rmSync(blocks, { recursive: true, force: true });
-
-/** A short file name for a section: its id, or the words of its first heading. */
-const slug = (markup) => {
-  const id = markup.match(/^<(?:section|nav)[^>]*\sid="([^"]+)"/)?.[1];
-  if (id) return id;
-  if (markup.includes('aha-related')) return 'related';
-  if (markup.startsWith('<nav class="aha-tabs"')) return 'tabs';
-  if (markup.includes('aha-pull-quote')) return 'pull-quote';
-  if (markup.includes('aha-area-line')) return 'service-area-line';
-  const heading = markup.match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/)?.[1] ?? 'section';
-  return heading.replace(/<[^>]+>|&[a-z]+;/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
-};
+// One ready-to-paste file per Squarespace page.
+const live = new URL('../squarespace/pages/', import.meta.url);
+rmSync(live, { recursive: true, force: true });
+mkdirSync(live, { recursive: true });
+const settings = [];
 
 const built = [];
 for (const make of pages) {
@@ -58,32 +48,15 @@ for (const make of pages) {
   writeFileSync(new URL(page.href, out), renderPage(page));
   built.push(page.href);
 
-  // One Squarespace code block per section, icons drawn in place.
-  // Squarespace has its own 404 page, so that one has no blocks.
+  // Squarespace has its own 404 page.
   if (page.href === '404.html') continue;
   const name = page.href.replace('.html', '');
-  const dir = new URL(`${name}/`, blocks);
-  mkdirSync(dir, { recursive: true });
-  page.body
-    .split(/(?=<section |<nav class="aha-tabs")/)
-    .filter(Boolean)
-    .forEach((markup, i) => {
-      const file = `${String(i + 1).padStart(2, '0')}-${slug(markup)}.html`;
-      writeFileSync(new URL(file, dir), `<div class="aha-sqs">\n${inlineIcons(markup)}\n</div>\n`);
-    });
+  resetIcons();
+  const { title, description, html } = squarespacePage(make());
+  writeFileSync(new URL(`${name}.html`, live), html);
+  settings.push({ page: name, address: name === 'index' ? '/' : `/${name}`, title, description });
 }
-
-// The shared header and footer, for Squarespace too.
-resetIcons();
-writeFileSync(new URL('../header.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteHeader({ section: null, href: null }))}\n</div>\n`);
-writeFileSync(new URL('../footer.html', blocks), `<div class="aha-sqs">\n${inlineIcons(siteFooter())}\n</div>\n`);
-// The "Request service" pop-up, once per page, after the footer.
-// On Squarespace the contact card is the one the live site already serves.
-resetIcons();
-writeFileSync(
-  new URL('../request.html', blocks),
-  `<div class="aha-sqs">\n${inlineIcons(requestDialog()).replace('href="assets/alternative-heating-air.vcf"', 'href="/s/Alternative-Heating-Air.vcf"')}\n</div>\n`,
-);
+writeFileSync(new URL('../settings.json', live), `${JSON.stringify(settings, null, 2)}\n`);
 
 // Assets
 cpSync(src('./assets/fonts'), new URL('assets/fonts', out), { recursive: true });

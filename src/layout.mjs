@@ -147,6 +147,47 @@ const notFoundBase = () =>
 
 /* ---------- Whole page ---------- */
 
+/** The title search engines show. */
+const pageTitle = ({ title, href }) =>
+  href === 'index.html' ? `${business.name} | Heating and cooling in Cumming and north metro Atlanta` : `${title} | ${business.name}`;
+
+/** Header, content, footer and the request pop-up, the same here and on Squarespace. */
+const pageShell = ({ section, href, body }, mainTag = 'main') =>
+  siteHeader({ section, href }) +
+  `<${mainTag} id="main">${body}</${mainTag}>` +
+  siteFooter({ href }) +
+  (body.includes('aha-request--inline') ? '' : requestDialog());
+
+/** Our file links as Squarespace addresses: ac-repair.html is /ac-repair, and index.html is /. */
+const liveLinks = (markup) =>
+  markup
+    .replace(/href="assets\/alternative-heating-air\.vcf"/g, 'href="/s/Alternative-Heating-Air.vcf"')
+    .replace(/href="index\.html/g, 'href="/')
+    .replace(/href="([a-z0-9-]+)\.html/g, 'href="/$1');
+
+/**
+ * One Squarespace page as a single paste: everything between Squarespace's own
+ * top and bottom, which squarespace/page-header.html hides.
+ */
+export function squarespacePage(page) {
+  const shell = pageShell(page);
+  return {
+    title: pageTitle(page),
+    description: page.description,
+    html: liveLinks(
+      join(
+        '<div class="aha-sqs aha-live">\n',
+        '<a class="aha-skip" href="#main">Skip to main content</a>\n',
+        `<svg class="aha-sprite" aria-hidden="true" focusable="false">${logoSymbol}</svg>\n`,
+        iconSprite(),
+        '\n',
+        shell,
+        '\n</div>\n<script src="https://kachdan.com/aha-website/assets/site.js" defer></script>\n',
+      ),
+    ),
+  };
+}
+
 /**
  * @param {object} page
  * @param {string} page.title        Shown in the tab, before the business name.
@@ -158,9 +199,8 @@ const notFoundBase = () =>
  */
 export function renderPage({ title, description, section, href, body, bodyClass = '' }) {
   const classes = ['aha-page', bodyClass].filter(Boolean).join(' ');
-  const docTitle = href === 'index.html' ? `${business.name} | Heating and cooling in Cumming and north metro Atlanta` : `${title} | ${business.name}`;
-  const main = `<main id="main">${body}</main>`;
-  const shell = siteHeader({ section, href }) + main + siteFooter({ href }) + (body.includes('aha-request--inline') ? '' : requestDialog());
+  const docTitle = pageTitle({ title, href });
+  const shell = pageShell({ section, href, body });
   // The sprite is built last, once every icon on the page has been used.
   return join(
     '<!DOCTYPE html>\n<html lang="en">\n<head>\n',

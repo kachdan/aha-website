@@ -47,14 +47,6 @@ export function iconSprite() {
   return `<svg class="aha-sprite" aria-hidden="true" focusable="false">${symbols.join('')}</svg>`;
 }
 
-/**
- * Squarespace code blocks can't share a sprite, so each icon is drawn
- * in place: <use href="#i-phone"/> becomes the phone's own shapes.
- */
-export const inlineIcons = (markup) =>
-  markup.replace(/<svg class="([^"]*)" aria-hidden="true" focusable="false"><use href="#i-([\w-]+)"\/><\/svg>/g,
-    (_, cls, name) => `<svg class="${cls}" aria-hidden="true" focusable="false" ${iconAttrs} width="24" height="24">${iconShapes(name)}</svg>`);
-
 /* ---------- Links and buttons ---------- */
 
 const newTabNote = () => `${icon('external-link', 'aha-icon--ext')}<span class="aha-sr-only"> (opens in a new tab)</span>`;
