@@ -7,6 +7,7 @@
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resetIcons } from './html.mjs';
+import { strongCss } from './strong-css.mjs';
 import { localBusiness, renderPage, squarespacePage } from './layout.mjs';
 import { business } from './site.mjs';
 import { servicePages } from './content/service-pages.mjs';
@@ -63,7 +64,7 @@ writeFileSync(new URL('../settings.json', live), `${JSON.stringify(settings, nul
 // Assets
 cpSync(src('./assets/fonts'), new URL('assets/fonts', out), { recursive: true });
 cpSync(src('./assets/img'), new URL('assets/img', out), { recursive: true });
-cpSync(src('./styles/aha.css'), new URL('assets/aha.css', out));
+writeFileSync(new URL('assets/aha.css', out), strongCss(readFileSync(src('./styles/aha.css'), 'utf8')));
 cpSync(src('./scripts/site.js'), new URL('assets/site.js', out));
 
 // Favicon: the logo's house mark on its own.
