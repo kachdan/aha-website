@@ -7,7 +7,7 @@
  */
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resetIcons } from './html.mjs';
-import { renderPage, squarespacePage } from './layout.mjs';
+import { localBusiness, renderPage, squarespacePage } from './layout.mjs';
 import { business } from './site.mjs';
 import { servicePages } from './content/service-pages.mjs';
 import { home } from './pages/home.mjs';
@@ -56,6 +56,8 @@ for (const make of pages) {
   writeFileSync(new URL(`${name}.html`, live), html);
   settings.push({ page: name, address: name === 'index' ? '/' : `/${name}`, title, description });
 }
+// Business facts for search engines, once for the whole site: Code Injection, Header, at the switch.
+writeFileSync(new URL('../site-header.html', live), `${localBusiness()}\n`);
 writeFileSync(new URL('../settings.json', live), `${JSON.stringify(settings, null, 2)}\n`);
 
 // Assets
