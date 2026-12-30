@@ -56,8 +56,9 @@ for (const make of pages) {
   writeFileSync(new URL(`${name}.html`, live), html);
   settings.push({ page: name, address: name === 'index' ? '/' : `/${name}`, title, description });
 }
-// Business facts for search engines, once for the whole site: Code Injection, Header, at the switch.
-writeFileSync(new URL('../site-header.html', live), `${localBusiness()}\n`);
+// Site-wide Code Injection, Header: business facts for search engines, and sizes for the icons and logo
+// in case the stylesheet can't load. Without them the icons would fill the screen.
+writeFileSync(new URL('../site-header.html', live), `<style>.aha-icon { width: 24px; height: 24px; } .aha-logo { width: 220px; height: 43px; } .aha-sprite { position: absolute; width: 0; height: 0; }</style>\n${localBusiness()}\n`);
 writeFileSync(new URL('../settings.json', live), `${JSON.stringify(settings, null, 2)}\n`);
 
 // Assets

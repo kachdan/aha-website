@@ -119,6 +119,8 @@ export function localBusiness() {
     '@context': 'https://schema.org',
     '@type': 'HVACBusiness',
     name: business.name,
+    legalName: business.legalName,
+    url: 'https://alternativeheatingair.com',
     telephone: '+1-404-732-6500',
     email: business.email,
     foundingDate: String(business.since),

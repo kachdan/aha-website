@@ -42,6 +42,6 @@ export const notFound = () => ({
   body: hero({
     eyebrow: 'Page not found',
     title: 'We couldn&rsquo;t find that page',
-    lead: 'It may have moved when the site was updated. Try the <a href="index.html">home page</a> or <a href="services.html">services</a>, or just call or text 404.732.6500.',
+    lead: 'It may have moved when the site was updated. Try the <a href="index.html">home page</a> or <a href="services.html">services</a>, or just call or text <a href="tel:4047326500">404.732.6500</a>.',
   }),
 });

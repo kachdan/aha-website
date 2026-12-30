@@ -209,7 +209,28 @@
       $$('.aha-answer__body').forEach((body) => {
         body.hidden = body.id !== `answer-${option.dataset.answer}`;
       });
+      // On a phone the answer is below the screen, so bring it up. Otherwise the tap looks like it did nothing.
+      const band = $('#answer-band');
+      if (band && $('#answer').getBoundingClientRect().top > window.innerHeight * 0.7) {
+        const top = band.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0);
+        window.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
+      }
     });
+  });
+
+  /* ---------- This year in the footer, so nobody has to change it each January ---------- */
+
+  $$('.aha-footer').forEach((footer) => {
+    const line = $$('p, small, span', footer).find((el) => !el.children.length && el.textContent.trim().startsWith('\u00a9'));
+    if (line) line.textContent = line.textContent.replace(/\d{4}/, String(new Date().getFullYear()));
+  });
+
+  /* ---------- Taps on the phone number and email, for Google Analytics ---------- */
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="tel:"], a[href^="mailto:"]');
+    if (!link || typeof window.gtag !== 'function') return;
+    window.gtag('event', link.protocol === 'tel:' ? 'phone_tap' : 'email_tap', { page_path: location.pathname });
   });
 
   /* ---------- Request service pop-up ----------
@@ -232,7 +253,12 @@
     const footer = $('.aha-request__footer', dialog);
     const nextLabel = $('[data-rq-next]', dialog);
     const talk = $('[data-rq-talk]', dialog);
-    const talkDefault = talk.innerHTML;
+    // Sits right over the buttons, so it's seen on a phone too.
+    const failed = document.createElement('p');
+    failed.className = 'aha-request__failed';
+    failed.setAttribute('role', 'alert');
+    failed.hidden = true;
+    footer.prepend(failed);
     const zips = JSON.parse(dialog.dataset.zips || '{}');
     const nearZips = JSON.parse(dialog.dataset.near || '{}');
     const defaults = JSON.parse(dialog.dataset.defaults || '{}');
@@ -263,6 +289,7 @@
     // mode: 'open' when it was just opened, otherwise a step change.
     function show(step, mode) {
       current = step;
+      failed.hidden = true;
       steps.forEach((el) => {
         el.hidden = el.dataset.step !== String(step);
       });
@@ -273,8 +300,8 @@
       footer.hidden = sent;
       back.hidden = sent || step === 1;
       if (!sent) nextLabel.textContent = nextLabels[step];
-      talk.removeAttribute('role');
-      talk.innerHTML = sent ? talkDefault.replace('Rather talk?', 'Need us sooner?') : talkDefault;
+      // Only these words change. The number is left alone, because Google Ads may have swapped it for call tracking.
+      talk.firstChild.data = sent ? 'Need us sooner? Call or text ' : 'Rather talk? Call or text ';
       // Step 1's yellow note already gives the number, so it isn't said twice.
       talk.parentElement.hidden = step === 1;
       const title = $(`#rq-title-${step}`, dialog);
@@ -300,7 +327,7 @@
     };
     // Same rules as the Google script, so what passes here passes there.
     const isPhone = (text) => /^1?[2-9]\d{2}[2-9]\d{6}$/.test(text.replace(/\s*(?:extension|ext\.?|x|#)\s*\d+\s*$/i, '').replace(/\D/g, ''));
-    const isEmail = (text) => text.length <= 120 && !text.includes('..') && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(text);
+    const isEmail = (text) => text.length <= 120 && !text.includes('..') && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"().]{2,}$/.test(text);
     const checks = {
       1: () => pickedOrMark('problem', 'rq-problem-error'),
       2: () => pickedOrMark('system', 'rq-system-error'),
@@ -317,6 +344,8 @@
       const first = $('[aria-invalid="true"]', $(`[data-step="${step}"]`, dialog));
       const target = first && first.matches('fieldset') ? $('input', first) : first;
       if (target) target.focus();
+      const error = $('.aha-field__error:not([hidden])', $(`[data-step="${step}"]`, dialog));
+      if (error) error.scrollIntoView({ block: 'nearest' });
       return false;
     }
 
@@ -325,6 +354,12 @@
       const group = event.target.closest('fieldset[aria-invalid="true"]');
       if (group && event.target.checked) mark(group, group.getAttribute('aria-describedby'), true);
       if (event.target.name === 'method') syncConsent();
+    });
+    form.addEventListener('input', (event) => {
+      const el = event.target;
+      if (el.getAttribute('aria-invalid') !== 'true') return;
+      const fixed = { name: () => value('name') !== '', phone: () => isPhone(value('phone')), email: () => value('email') === '' || isEmail(value('email')) }[el.name];
+      if (fixed && fixed()) mark(el, `rq-${el.name}-error`, true);
     });
     function syncConsent() {
       const method = $('input[name="method"]:checked', form);
@@ -454,6 +489,10 @@
       show('sent');
     }
 
+    // A double click on Next shouldn't also press Next on the step that just appeared.
+    $('.aha-request__next', dialog).addEventListener('click', (event) => {
+      if (event.detail > 1) event.preventDefault();
+    });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (sending || current === 'sent' || !valid(current)) return;
@@ -461,14 +500,15 @@
       const button = $('.aha-request__next', dialog);
       sending = true;
       button.disabled = true;
+      failed.hidden = true;
       back.disabled = true;
       nextLabel.textContent = 'Sending your request';
       try {
         await send();
       } catch {
         nextLabel.textContent = 'Try again';
-        talk.setAttribute('role', 'alert');
-        talk.innerHTML = `That didn\u2019t go through. ${talkDefault.replace('Rather talk? ', '')}`;
+        failed.innerHTML = `That didn\u2019t go through. Try again, or ${talk.innerHTML.replace('Rather talk? C', 'c')}`;
+        failed.hidden = false;
       } finally {
         sending = false;
         button.disabled = false;
@@ -495,7 +535,14 @@
       const page = (location.pathname.split('/').pop() || 'index').replace('.html', '');
       const preset = Object.assign({}, defaults[page]);
       const picked = $('.aha-picker__option[aria-pressed="true"]');
-      if (picked && trigger && trigger.closest('.aha-answer-band')) preset.problem = picked.dataset.answer;
+      if (picked && trigger && trigger.closest('.aha-answer-band')) {
+        // The latest tap on Home wins over an answer from an earlier try.
+        const wanted = $(`input[name="problem"][value="${picked.dataset.answer}"]`, form);
+        if (wanted && !wanted.checked) {
+          wanted.checked = true;
+          current = 1;
+        }
+      }
       for (const [name, id] of Object.entries(preset)) {
         const input = $(`input[name="${name}"][value="${id}"]`, form);
         if (input && !$(`input[name="${name}"]:checked`, form)) input.checked = true;

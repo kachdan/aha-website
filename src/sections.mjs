@@ -51,10 +51,10 @@ function serviceAreaMap() {
     .join('');
   // [label, key, left %, top %, angle in degrees, shown on small screens]
   const roads = [
-    ['Lake Lanier', 'lake', 67, 6, 0, false],
+    ['Lake Lanier', 'lake', 64, 3.6, 0, false],
     ['Lake Allatoona', 'lake', 13, 23, 0, false],
     ['I-75', 'road', 15, 45, 25, true],
-    ['GA 400', 'road', 52, 36, -55, false],
+    ['GA 400', 'road', 53, 32.2, -55, false],
     ['I-85', 'road', 91, 37.5, -16, true],
     ['I-985', 'road', 83, 20, -60, false],
     ['I-20', 'road', 13, 86, -21, false],

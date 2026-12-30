@@ -250,6 +250,31 @@ describe('behavior', () => {
     assert.deepEqual(errors, []);
   });
 
+  test('request pop-up: the latest tap on Home wins, and errors clear once fixed', async () => {
+    const { tab, context } = await open('index.html');
+    const ask = tab.locator('.aha-answer-band [data-aha-request]:visible').first();
+    await tab.locator('.aha-picker__option[data-answer="stopped"]').click();
+    await ask.click();
+    await tab.locator('.aha-request__next').click();
+    await tab.keyboard.press('Escape');
+    await tab.locator('.aha-picker__option[data-answer="leak"]').click();
+    await ask.click();
+    assert.equal(await tab.locator('input[name="problem"]:checked').getAttribute('value'), 'leak');
+    assert.equal(await tab.locator('#rq-count').textContent(), 'Step 1 of 4');
+    await tab.locator('.aha-request__next').dblclick();
+    assert.ok(!(await tab.locator('#rq-system-error').isVisible()), 'a double click moves one step only');
+    await tab.locator('input[name="system"][value="cooling"]').check({ force: true });
+    await tab.locator('.aha-request__next').click();
+    await tab.fill('#rq-zip', '30040');
+    await tab.locator('.aha-request__next').click();
+    await tab.fill('input[name="phone"]', '123');
+    await tab.locator('.aha-request__next').click();
+    assert.ok(await tab.locator('#rq-phone-error').isVisible());
+    await tab.fill('input[name="phone"]', '4045550123');
+    assert.ok(!(await tab.locator('#rq-phone-error').isVisible()));
+    await context.close();
+  });
+
   test('request pop-up: opens from the header, checks each step, and ends on request sent', async () => {
     const { tab, context, errors } = await open('index.html');
     await tab.evaluate(() => { document.getElementById('aha-request').dataset.endpoint = ''; });
@@ -329,9 +354,9 @@ describe('behavior', () => {
     await tab.fill('#rq-name', 'Maria');
     await tab.fill('#rq-phone', '404 555 0123');
     await next.click();
-    await tab.locator('[data-rq-talk]', { hasText: 'go through' }).waitFor();
+    await tab.locator('.aha-request__failed', { hasText: 'go through' }).waitFor();
     assert.match(await tab.locator('#rq-count').textContent(), /Step 4 of 4/, 'a failed send never says it was sent');
-    assert.match(await tab.locator('[data-rq-talk]').textContent(), /404\.732\.6500/);
+    assert.match(await tab.locator('.aha-request__failed').textContent(), /404\.732\.6500/);
     answer = { ok: true };
     await next.click();
     await tab.locator('#rq-title-sent').waitFor();
@@ -380,7 +405,7 @@ describe('behavior', () => {
     await tab.mouse.up();
     assert.ok(await tab.locator('#aha-request').isVisible(), 'letting go outside after selecting text keeps it open');
     await next.click();
-    await tab.locator('[data-rq-talk][role="alert"]').waitFor();
+    await tab.locator('.aha-request__failed').waitFor();
     await tab.fill('#rq-phone', '770 555 0199');
     answer = '{"ok":true}';
     await next.click();
