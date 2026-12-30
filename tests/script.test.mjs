@@ -53,7 +53,7 @@ test('script: a request is saved, the office is alerted, the customer gets a cop
   assert.equal(s.rows[0].length, s.rows[1].length);
   assert.deepEqual(s.mail.map((m) => m.to), ['service@alternativeheatingair.com', 'maria@example.com']);
   const [office, customer] = s.mail;
-  assert.equal(office.subject, 'New request: stopped working, cooling, 30041, wants a text');
+  assert.equal(office.subject, 'New request: Maria, stopped working, cooling, 30041, wants a text');
   assert.equal(office.replyTo, 'maria@example.com');
   assert.match(office.htmlBody, /AC repair page/);
   assert.match(office.htmlBody, /tel:\+14045550123/);

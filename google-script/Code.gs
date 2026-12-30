@@ -141,7 +141,8 @@ function requestsTab() {
 
 function emailOffice(r, now, spam) {
   var text = wantsText(r);
-  var subject = (spam ? 'Possible spam: ' : 'New request: ') +
+  // The name comes first, so a phone notification shows who it is without opening it.
+  var subject = (spam ? 'Possible spam: ' : 'New request: ') + r.name + ', ' +
     [r.problem, r.system, r.zip, text ? 'wants a text' : 'wants a call'].filter(String).join(', ').toLowerCase();
   var message = {
     to: OFFICE,
