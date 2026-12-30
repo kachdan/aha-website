@@ -343,8 +343,9 @@
       if (result.every(Boolean)) return true;
       const first = $('[aria-invalid="true"]', $(`[data-step="${step}"]`, dialog));
       const target = first && first.matches('fieldset') ? $('input', first) : first;
-      if (target) target.focus();
+      // Focus must not scroll too, or the two scrolls fight and the message ends up below the screen.
       const error = $('.aha-field__error:not([hidden])', $(`[data-step="${step}"]`, dialog));
+      if (target) target.focus({ preventScroll: !!error });
       if (error) error.scrollIntoView({ block: 'nearest' });
       return false;
     }

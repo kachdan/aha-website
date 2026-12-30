@@ -787,10 +787,10 @@ html:has(.aha-tabs) { scroll-padding-top: calc(var(--aha-header-h) + 72px); }
 .aha-service-card__art {
   position: absolute;
   z-index: -1;
-  right: -34px;
-  bottom: -38px;
-  width: 210px;
-  height: 210px;
+  right: -32px;
+  bottom: -36px;
+  width: 184px;
+  height: 184px;
   color: #aecce0;
   stroke-width: 1.26;
 }
@@ -1233,7 +1233,7 @@ html.aha-request-open { overflow: hidden; }
 .aha-request__footer:has(.aha-request__back:not([hidden])) { justify-content: space-between; }
 .aha-request__failed { flex: 1 0 100%; padding: 12px 16px; border: 1.5px solid var(--aha-danger); border-radius: var(--aha-radius-small); background: #fdf1ef; font-size: 16px; font-weight: 600; color: var(--aha-ink); }
 .aha-request__failed a { color: inherit; text-underline-offset: 3px; }
-.aha-request .aha-field__error { scroll-margin-block: 24px 110px; }
+.aha-request .aha-field__error { scroll-margin-block: 170px 110px; }
 .aha-request__back {
   min-height: 44px;
   padding: 0 6px;
