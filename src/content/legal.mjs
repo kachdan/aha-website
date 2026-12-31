@@ -9,13 +9,13 @@
  * that page's date in the same change.
  */
 
-/** Clarity isn't connected yet (Dan, December 30). Turn this on in the same change that fills in clarityId in site.js. */
-const clarityOn = false;
+/** Clarity went live December 31, 2026 (clarityId in site.js). Turn both off together. */
+const clarityOn = true;
 
 export const legalPages = [
   {
     slug: 'privacy-policy',
-    updated: 'December 30, 2026',
+    updated: 'December 31, 2026',
     title: 'Privacy Policy',
     lead: 'Alternative Heating & Air, Inc. runs this website. This page explains what we collect when you use the site or get in touch, why we collect it, and who else sees it. The short version: we use your information to take care of your heating and cooling, and we never sell it.',
     sections: [
