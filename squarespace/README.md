@@ -25,6 +25,7 @@ Not Linked, +, Blank. Paste the page into one Code block (HTML), Save. Then past
 - Old pages were deleted December 30. Squarespace keeps them under Deleted Pages for 30 days, until about January 29, 2027.
 - 19 redirects in Settings, Developer Tools, URL Mappings.
 - Call tracking uses 404.732.6500, with dots, because it has to match the number on the pages.
+- The `msvalidate.01` line at the top of Code Injection, Header, keeps Bing verified. Leave it there.
 - The footer year updates itself from today's date.
 
 ## Microsoft Clarity
