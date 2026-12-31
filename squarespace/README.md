@@ -29,7 +29,7 @@ Not Linked, +, Blank. Paste the page into one Code block (HTML), Save. Then past
 - The footer year updates itself from today's date.
 
 ## Microsoft Clarity
-It loads from `src/scripts/site.js`, on alternativeheatingair.com only, and stays off until `clarityId` is filled in. Don't also paste Clarity's code into Squarespace: it would record twice and could start before the form is hidden.
+It loads from `src/scripts/site.js`, on alternativeheatingair.com only, and has been on since December 31, 2026 (project 101qdw7wh32, in the service@ account). Don't also paste Clarity's code into Squarespace: it would record twice and could start before the form is hidden.
 
 ## Rules
 - The request form sends through the Google script in `google-script/`, not a Squarespace form.

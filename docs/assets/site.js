@@ -587,7 +587,7 @@
    * recording starts. The Privacy Policy describes it: change both together.
    */
 
-  const clarityId = ''; // The project ID from clarity.microsoft.com. Empty means off.
+  const clarityId = '101qdw7wh32'; // The project ID from clarity.microsoft.com. Empty means off.
   const clarityHosts = ['www.alternativeheatingair.com', 'alternativeheatingair.com'];
   if (clarityId && clarityHosts.includes(location.hostname)) {
     $$('.aha-request').forEach((form) => form.setAttribute('data-clarity-mask', 'true'));
