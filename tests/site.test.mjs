@@ -250,6 +250,19 @@ describe('behavior', () => {
     assert.deepEqual(errors, []);
   });
 
+  test('Analytics: counts the phone number, problems and links, never form answers', async () => {
+    const { tab, context } = await open('index.html');
+    await tab.evaluate(() => {
+      window.__events = [];
+      window.gtag = (...args) => window.__events.push(args);
+      document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }, true);
+      for (const s of ['a[href^="tel:"]', '.aha-picker__option[data-answer="leak"]', 'a[href*="maintenance-plan"]', 'a[href*="financing"]']) document.querySelector(s).click();
+    });
+    const events = await tab.evaluate(() => window.__events.map((e) => [e[1], e[2].problem || '']));
+    assert.deepEqual(events, [['phone_tap', ''], ['problem_pick', 'leak'], ['plan_tap', ''], ['financing_tap', '']]);
+    await context.close();
+  });
+
   test('request pop-up: the latest tap on Home wins, and errors clear once fixed', async () => {
     const { tab, context } = await open('index.html');
     const ask = tab.locator('.aha-answer-band [data-aha-request]:visible').first();

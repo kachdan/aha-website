@@ -225,12 +225,26 @@
     if (line) line.textContent = line.textContent.replace(/\d{4}/, String(new Date().getFullYear()));
   });
 
-  /* ---------- Taps on the phone number and email, for Google Analytics ---------- */
+  /* ---------- What people tap, for Google Analytics ----------
+   * phone_tap and generate_lead (a sent request) are the two leads, marked as key events in
+   * Analytics. The Privacy Policy says we count taps, never form answers: change both together. */
 
+  const countTap = (name, params) => {
+    if (typeof window.gtag === 'function') window.gtag('event', name, { page_path: location.pathname, ...params });
+  };
+  const counted = [
+    ['phone_tap', 'a[href^="tel:"]'],
+    ['email_tap', 'a[href^="mailto:"]'],
+    ['reviews_tap', 'a[href*="google.com/maps?cid"], a[href*="g.page/r/"]'],
+    ['plan_tap', 'a[href*="maintenance-plan"]'],
+    ['financing_tap', 'a[href*="financing"], a[href*="wisetack.com"]'],
+  ];
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href^="tel:"], a[href^="mailto:"]');
-    if (!link || typeof window.gtag !== 'function') return;
-    window.gtag('event', link.protocol === 'tel:' ? 'phone_tap' : 'email_tap', { page_path: location.pathname });
+    const link = event.target.closest('a[href]');
+    const found = link && counted.find(([, selector]) => link.matches(selector));
+    if (found) countTap(found[0]);
+    const problem = event.target.closest('.aha-picker__option');
+    if (problem) countTap('problem_pick', { problem: problem.dataset.answer });
   });
 
   /* ---------- Request service pop-up ----------
